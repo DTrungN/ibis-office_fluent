@@ -7,6 +7,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+ibis-office-fluent = { workspace = true, optional = true }
 ibis-xdw.workspace = true
 ibis-calc.workspace = true
 ibis-office-base.workspace = true
@@ -101,6 +102,8 @@ web-test = []
 momentum-tuning = []
 # The headless drawing (cfg(headless_export), set by build.rs); ibis-office-app's `export` turns it on.
 export = ["dep:gpui-pre-platform", "dep:gpui-pre-windows", "dep:gpui-pre-wgpu", "dep:miniz_oxide", "dep:krilla", "dep:usvg", "dep:gpui-pre-macos", "ibis-office-render/export"]
+# Fluent 2 UI + Microsoft Office Ribbon + per-app keymaps (disabled by default to preserve upstream build).
+fluent-ui = ["dep:ibis-office-fluent"]
 
 [dev-dependencies]
 ibis-office-base = { workspace = true, features = ["test-user-data"] }

@@ -76,6 +76,10 @@ impl AssetSource for Assets {
     fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
         let own = path.strip_prefix("icons/ibis/").map(|n| format!("ibis/{n}"));
         if let Some(name) = path.strip_prefix(PREFIX).or(own.as_deref()).and_then(|p| p.strip_suffix(".svg")) {
+            #[cfg(feature = "fluent-ui")]
+            if let Some(data) = ibis_office_fluent::theme::icons::resolve(name) {
+                return Ok(Some(Cow::Borrowed(data)));
+            }
             if let Some((_, data)) = MATERIAL_ICONS.iter().find(|(n, _)| *n == name) {
                 return Ok(Some(Cow::Borrowed(data)));
             }
@@ -104,6 +108,10 @@ impl AssetSource for Assets {
 
 /// Returns the raw SVG bytes for the bundled icon `name` (without `.svg`), if found.
 pub fn icon_svg_bytes(name: &str) -> Option<&'static [u8]> {
+    #[cfg(feature = "fluent-ui")]
+    if let Some(data) = ibis_office_fluent::theme::icons::resolve(name) {
+        return Some(data);
+    }
     MATERIAL_ICONS.iter().find(|(n, _)| *n == name).map(|(_, data)| *data)
 }
 

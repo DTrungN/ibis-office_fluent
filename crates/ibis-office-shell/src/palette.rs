@@ -22,14 +22,57 @@ use gpui_kit::*;
 static DARK: AtomicBool = AtomicBool::new(false);
 /// The appearance set by hand over the system's (the scenarios): `0` none, `1` light, `2` dark.
 static FORCED: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+#[cfg(feature = "fluent-ui")]
+static APP_KIND: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+
+#[cfg(feature = "fluent-ui")]
+pub fn set_app_kind(kind: ibis_formats::Kind) -> bool {
+    let code = match kind {
+        ibis_formats::Kind::Document => 1,
+        ibis_formats::Kind::Workbook => 2,
+        ibis_formats::Kind::Presentation => 3,
+        ibis_formats::Kind::Pdf => 4,
+        ibis_formats::Kind::Diagram => 5,
+    };
+    APP_KIND.swap(code, Ordering::Relaxed) != code
+}
+
+#[cfg(feature = "fluent-ui")]
+pub fn current_app_kind() -> ibis_office_fluent::contract::AppKind {
+    match APP_KIND.load(Ordering::Relaxed) {
+        1 => ibis_office_fluent::contract::AppKind::Word,
+        2 => ibis_office_fluent::contract::AppKind::Excel,
+        3 => ibis_office_fluent::contract::AppKind::PowerPoint,
+        4 => ibis_office_fluent::contract::AppKind::Pdf,
+        5 => ibis_office_fluent::contract::AppKind::Diagram,
+        _ => ibis_office_fluent::contract::AppKind::Start,
+    }
+}
+
+#[cfg(feature = "fluent-ui")]
+fn env_theme_override() -> Option<bool> {
+    match std::env::var("IBIS_FLUENT_THEME").ok().as_deref() {
+        Some(v) if v.eq_ignore_ascii_case("dark") => Some(true),
+        Some(v) if v.eq_ignore_ascii_case("light") => Some(false),
+        _ => None,
+    }
+}
 
 /// Whether the chrome is drawn in the dark appearance now.
 pub fn is_dark() -> bool {
+    #[cfg(feature = "fluent-ui")]
+    if let Some(override_dark) = env_theme_override() {
+        return override_dark;
+    }
     DARK.load(Ordering::Relaxed)
 }
 
 /// `hex` (`0xRRGGBB`, the colour in the light appearance) as the chrome shows it now.
 pub fn rgb(hex: u32) -> Rgba {
+    #[cfg(feature = "fluent-ui")]
+    if let Some(mapped) = ibis_office_fluent::theme::map_shell_rgb(hex, current_app_kind(), is_dark()) {
+        return gpui::rgb(mapped);
+    }
     gpui::rgb(if is_dark() { darker(hex) } else { hex })
 }
 
@@ -134,14 +177,68 @@ pub fn apply_theme(window: Option<&mut Window>, cx: &mut App) {
     // The selected text of a TextField: the theme's own dark blue (0x1d4ed8 at 30%) is nearly the surface; the light one is kept.
     if is_dark() { theme.selection = gpui::rgb(DARK_SELECTION_BG).into(); }
     crate::chrome::apply_primary_button_colors(theme);
+    #[cfg(feature = "fluent-ui")]
+    {
+        let fp = ibis_office_fluent::theme::FluentPalette::for_app(current_app_kind(), is_dark());
+        let bg: Hsla = gpui::rgb(fp.canvas).into();
+        let card: Hsla = gpui::rgb(fp.card).into();
+        let fg: Hsla = gpui::rgb(fp.text_primary).into();
+        let border: Hsla = gpui::rgb(fp.border).into();
+        let accent: Hsla = gpui::rgb(fp.accent).into();
+        let accent_hover: Hsla = gpui::rgb(fp.accent_hover).into();
+        let accent_active: Hsla = gpui::rgb(fp.accent_active).into();
+        let accent_fg: Hsla = gpui::rgb(fp.accent_foreground).into();
+        let selection: Hsla = gpui::rgb(fp.selection_bg).into();
+        theme.background = card;
+        theme.foreground = fg;
+        theme.border = border;
+        theme.muted = bg;
+        theme.sidebar = bg;
+        theme.accent = selection;
+        theme.accent_foreground = fg;
+        theme.primary = accent;
+        theme.primary_hover = accent_hover;
+        theme.primary_active = accent_active;
+        theme.primary_foreground = accent_fg;
+        theme.button_primary = accent;
+        theme.button_primary_hover = accent_hover;
+        theme.button_primary_active = accent_active;
+        theme.button_primary_foreground = accent_fg;
+        theme.selection = selection;
+        theme.tokens.primary = accent.into();
+        theme.tokens.primary_hover = accent_hover.into();
+        theme.tokens.primary_active = accent_active.into();
+        theme.tokens.primary_foreground = accent_fg.into();
+        theme.tokens.button_primary = accent.into();
+        theme.tokens.button_primary_hover = accent_hover.into();
+        theme.tokens.button_primary_active = accent_active.into();
+        theme.tokens.button_primary_foreground = accent_fg.into();
+        theme.radius = px(fp.radius_control);
+        theme.radius_lg = px(fp.radius_card);
+    }
 }
 
 /// The system's appearance is what the chrome shows now (the window's, or the application's with no window).
 pub fn follow(appearance: WindowAppearance, window: Option<&mut Window>, cx: &mut App) {
-    let dark = match FORCED.load(Ordering::Relaxed) {
-        1 => false,
-        2 => true,
-        _ => matches!(appearance, WindowAppearance::Dark | WindowAppearance::VibrantDark),
+    let dark = {
+        #[cfg(feature = "fluent-ui")]
+        {
+            if let Some(override_dark) = env_theme_override() {
+                override_dark
+            } else {
+                match FORCED.load(Ordering::Relaxed) {
+                    1 => false,
+                    2 => true,
+                    _ => matches!(appearance, WindowAppearance::Dark | WindowAppearance::VibrantDark),
+                }
+            }
+        }
+        #[cfg(not(feature = "fluent-ui"))]
+        match FORCED.load(Ordering::Relaxed) {
+            1 => false,
+            2 => true,
+            _ => matches!(appearance, WindowAppearance::Dark | WindowAppearance::VibrantDark),
+        }
     };
     if DARK.swap(dark, Ordering::Relaxed) == dark && cx.has_global::<Theme>() && Theme::global(cx).mode.is_dark() == dark {
         return;

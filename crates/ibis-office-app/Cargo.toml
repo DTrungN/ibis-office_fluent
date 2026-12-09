@@ -24,6 +24,7 @@ ibis-office-base.workspace = true
 ibis-office-render.workspace = true
 # The editor window and what every format shares (tasks/doc/crate-split-plan.md, 12).
 ibis-office-shell.workspace = true
+ibis-office-fluent = { workspace = true, optional = true }
 # The presentation screen (PPTX), a crate of its own (tasks/doc/crate-split-plan.md, 14).
 ibis-office-pptx.workspace = true
 # The document screen (DOCX), a crate of its own (tasks/doc/crate-split-plan.md, 15).
@@ -132,6 +133,8 @@ scenarios = ["export", "dep:roxmltree", "ibis-office-docx/scenarios", "ibis-offi
 # `--export png|pdf|pdf-image|ui` on the command line (macOS, Windows and Linux;
 # build.rs sets `cfg(headless_export)` for it).
 export = ["dep:gpui-pre-platform", "dep:gpui-pre-windows", "dep:gpui-pre-wgpu", "dep:image", "dep:miniz_oxide", "dep:zune-jpeg", "dep:zune-core", "dep:krilla", "dep:skrifa", "dep:subsetter", "dep:usvg", "dep:gpui-pre-macos", "ibis-office-docx/export", "ibis-office-xlsx/export", "ibis-office-pptx/export", "ibis-office-shell/export", "ibis-office-render/export"]
+# Fluent 2 UI + Microsoft Office Ribbon + per-app keymaps (disabled by default to preserve upstream build).
+fluent-ui = ["dep:ibis-office-fluent", "ibis-office-shell/fluent-ui"]
 
 # For the `export` feature on Linux: the headless renderer of ibisOffice's
 # fork of GPUI's wgpu renderer (GPUI has none for Linux).

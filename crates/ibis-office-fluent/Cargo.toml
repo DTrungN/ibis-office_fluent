@@ -1,0 +1,13 @@
+[package]
+name = "ibis-office-fluent"
+description = "Fluent 2 UI, Microsoft Office Ribbon, per-app keymaps, and Alt KeyTips for ibis-office_fluent."
+license = "AGPL-3.0-only"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+gpui-kit = { workspace = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"

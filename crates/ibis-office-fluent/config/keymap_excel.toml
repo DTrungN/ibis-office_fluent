@@ -1,0 +1,132 @@
+# Microsoft Excel (Windows) shortcut profile for ibis-office_fluent.
+# Dedicated context: FluentExcel (never placed in BaseEditor or global context).
+
+app = "excel"
+context = "FluentExcel"
+
+# Shared MS Office shortcuts
+[[bindings]]
+keystroke = "F12"
+command_id = "file.save-as"
+description = "Save As"
+
+[[bindings]]
+keystroke = "Ctrl+F1"
+command_id = "view.menus"
+description = "Collapse or expand the Ribbon"
+
+[[bindings]]
+keystroke = "Alt+Q"
+command_id = "help.search"
+description = "Tell Me search"
+
+# Excel-specific MS Office Windows shortcuts
+[[bindings]]
+keystroke = "Ctrl+H"
+command_id = "edit.find-replace"
+description = "Find and Replace"
+
+[[bindings]]
+keystroke = "Ctrl+G"
+command_id = "edit.go-to"
+description = "Go To cell or named range"
+
+[[bindings]]
+keystroke = "F5"
+command_id = "edit.go-to"
+description = "Go To dialog"
+
+[[bindings]]
+keystroke = "Ctrl+D"
+command_id = "xlsx.fill-down"
+description = "Fill Down"
+
+[[bindings]]
+keystroke = "Ctrl+R"
+command_id = "xlsx.fill-right"
+description = "Fill Right"
+
+[[bindings]]
+keystroke = "Ctrl+0"
+command_id = "xlsx.hide-columns"
+description = "Hide selected columns"
+
+[[bindings]]
+keystroke = "Ctrl+9"
+command_id = "xlsx.hide-rows"
+description = "Hide selected rows"
+
+[[bindings]]
+keystroke = "Ctrl+Shift+1"
+command_id = "xlsx.number-format.number"
+description = "Apply Number format (#,##0.00)"
+
+[[bindings]]
+keystroke = "Ctrl+Shift+2"
+command_id = "xlsx.number-format.time"
+description = "Apply Time format"
+
+[[bindings]]
+keystroke = "Ctrl+Shift+3"
+command_id = "xlsx.number-format.date"
+description = "Apply Date format"
+
+[[bindings]]
+keystroke = "Ctrl+Shift+4"
+command_id = "xlsx.number-format.currency"
+description = "Apply Currency format"
+
+[[bindings]]
+keystroke = "Ctrl+Shift+5"
+command_id = "xlsx.number-format.percent"
+description = "Apply Percentage format (0%)"
+
+[[bindings]]
+keystroke = "Ctrl+Shift+6"
+command_id = "xlsx.number-format.scientific"
+description = "Apply Scientific format (0.00E+00)"
+
+[[bindings]]
+keystroke = "F2"
+command_id = "xlsx.edit-cell"
+description = "Edit active cell"
+
+[[bindings]]
+keystroke = "F4"
+command_id = "xlsx.cycle-reference"
+description = "Cycle absolute/relative cell reference"
+
+[[bindings]]
+keystroke = "F9"
+command_id = "xlsx.calculate-now"
+description = "Calculate all worksheets now"
+
+[[bindings]]
+keystroke = "Shift+F9"
+command_id = "xlsx.calculate-sheet"
+description = "Calculate active worksheet"
+
+[[bindings]]
+keystroke = "Alt+="
+command_id = "xlsx.autosum"
+description = "Insert AutoSum formula"
+
+[[bindings]]
+keystroke = "Ctrl+Shift+V"
+command_id = "xlsx.paste-values"
+description = "Paste Values"
+
+[[bindings]]
+keystroke = "Ctrl+Alt+V"
+command_id = "xlsx.paste-special-dialog"
+description = "Open Paste Special dialog"
+
+[[bindings]]
+keystroke = "Shift+F3"
+command_id = "xlsx.insert-function"
+description = "Insert Function dialog"
+
+[[bindings]]
+keystroke = "Ctrl+1"
+command_id = "xlsx.format-cells"
+description = "Open Format Cells dialog"

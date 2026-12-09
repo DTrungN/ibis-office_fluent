@@ -1,0 +1,97 @@
+# Microsoft PowerPoint (Windows) shortcut profile for ibis-office_fluent.
+# Dedicated context: FluentPowerPoint (never placed in BaseEditor or global context).
+
+app = "power_point"
+context = "FluentPowerPoint"
+
+# Shared MS Office shortcuts
+[[bindings]]
+keystroke = "F12"
+command_id = "file.save-as"
+description = "Save As"
+
+[[bindings]]
+keystroke = "Ctrl+F1"
+command_id = "view.menus"
+description = "Collapse or expand the Ribbon"
+
+[[bindings]]
+keystroke = "Alt+Q"
+command_id = "help.search"
+description = "Tell Me search"
+
+# PowerPoint-specific MS Office Windows shortcuts
+[[bindings]]
+keystroke = "Ctrl+M"
+command_id = "pptx.new-slide"
+description = "Insert New Slide"
+
+[[bindings]]
+keystroke = "Ctrl+D"
+command_id = "edit.duplicate"
+description = "Duplicate selected slide or object"
+
+[[bindings]]
+keystroke = "Ctrl+G"
+command_id = "pptx.group"
+description = "Group selected shapes"
+
+[[bindings]]
+keystroke = "Ctrl+Shift+G"
+command_id = "pptx.ungroup"
+description = "Ungroup selected shapes"
+
+[[bindings]]
+keystroke = "Ctrl+H"
+command_id = "edit.find-replace"
+description = "Find and Replace"
+
+[[bindings]]
+keystroke = "F5"
+command_id = "pptx.slideshow.beginning"
+description = "Start Slide Show from Beginning"
+
+[[bindings]]
+keystroke = "Shift+F5"
+command_id = "pptx.slideshow.current"
+description = "Start Slide Show from Current Slide"
+
+[[bindings]]
+keystroke = "Alt+F5"
+command_id = "pptx.slideshow.presenter"
+description = "Start Presenter View"
+
+[[bindings]]
+keystroke = "Shift+F3"
+command_id = "pptx.case.toggle"
+description = "Change Case (cycle Upper/Lower/Title)"
+
+[[bindings]]
+keystroke = "Ctrl+Shift+C"
+command_id = "edit.copy-format"
+description = "Copy text formatting"
+
+[[bindings]]
+keystroke = "Ctrl+Shift+V"
+command_id = "edit.paste-format"
+description = "Paste text formatting"
+
+[[bindings]]
+keystroke = "Ctrl+Alt+V"
+command_id = "edit.paste-format"
+description = "Paste text formatting (alternate)"
+
+[[bindings]]
+keystroke = "Ctrl+Alt+1"
+command_id = "pptx.view.slide-sorter"
+description = "Toggle Slide Sorter view"
+
+[[bindings]]
+keystroke = "Ctrl+Alt+2"
+command_id = "pptx.view.outline"
+description = "Toggle Outline view"
+
+[[bindings]]
+keystroke = "Ctrl+Alt+3"
+command_id = "pptx.view.notes"
+description = "Toggle Notes Page view"

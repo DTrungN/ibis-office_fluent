@@ -1,0 +1,445 @@
+app = "power_point"
+
+[[tabs]]
+id = "home"
+label = "Home"
+keytip = "H"
+
+[[tabs.groups]]
+id = "clipboard"
+label = "Clipboard"
+
+[[tabs.groups.controls]]
+command_id = "edit.paste"
+kind = "split_button"
+label = "Paste"
+icon = "content_paste"
+keytip = "V"
+
+[[tabs.groups.controls]]
+command_id = "edit.cut"
+kind = "small_button"
+label = "Cut"
+icon = "content_cut"
+keytip = "X"
+
+[[tabs.groups.controls]]
+command_id = "edit.copy"
+kind = "small_button"
+label = "Copy"
+icon = "content_copy"
+keytip = "C"
+
+[[tabs.groups.controls]]
+command_id = "edit.copy-format"
+kind = "small_button"
+label = "Format Painter"
+icon = "format_paint"
+
+[[tabs.groups]]
+id = "slides"
+label = "Slides"
+
+[[tabs.groups.controls]]
+command_id = "pptx.new-slide"
+kind = "large_button"
+label = "New Slide"
+icon = "add_to_photos"
+keytip = "I"
+
+[[tabs.groups.controls]]
+command_id = "pptx.slide-layouts.gallery"
+kind = "gallery"
+label = "Slide Layouts"
+icon = "slideshow"
+keytip = "L"
+
+[[tabs.groups.controls]]
+command_id = "pptx.duplicate-slide"
+kind = "small_button"
+label = "Duplicate"
+icon = "content_copy"
+
+[[tabs.groups]]
+id = "font"
+label = "Font"
+dialog_launcher_command = "format-options"
+
+[[tabs.groups.controls]]
+command_id = "bold"
+kind = "small_button"
+label = "Bold"
+icon = "format_bold"
+keytip = "1"
+
+[[tabs.groups.controls]]
+command_id = "italic"
+kind = "small_button"
+label = "Italic"
+icon = "format_italic"
+keytip = "2"
+
+[[tabs.groups.controls]]
+command_id = "underline"
+kind = "small_button"
+label = "Underline"
+icon = "format_underlined"
+keytip = "3"
+
+[[tabs.groups.controls]]
+command_id = "text-color"
+kind = "split_button"
+label = "Font Color"
+icon = "format_color_text"
+keytip = "FC"
+
+[[tabs.groups.controls]]
+command_id = "pptx.case.toggle"
+kind = "small_button"
+label = "Case"
+icon = "style"
+
+[[tabs.groups]]
+id = "paragraph"
+label = "Paragraph"
+
+[[tabs.groups.controls]]
+command_id = "bullets"
+kind = "small_button"
+label = "Bullets"
+icon = "format_list_bulleted"
+
+[[tabs.groups.controls]]
+command_id = "numbered"
+kind = "small_button"
+label = "Numbering"
+icon = "format_list_numbered"
+
+[[tabs.groups.controls]]
+command_id = "line-spacing"
+kind = "dropdown"
+label = "Spacing"
+icon = "format_line_spacing"
+
+[[tabs.groups]]
+id = "drawing"
+label = "Drawing"
+dialog_launcher_command = "format-options"
+
+[[tabs.groups.controls]]
+command_id = "insert-shape"
+kind = "large_button"
+label = "Shapes"
+icon = "shapes"
+keytip = "SH"
+
+[[tabs.groups.controls]]
+command_id = "tool-text"
+kind = "small_button"
+label = "Text Box"
+icon = "text_fields"
+
+[[tabs.groups.controls]]
+command_id = "fill"
+kind = "split_button"
+label = "Shape Fill"
+icon = "format_color_fill"
+
+[[tabs.groups.controls]]
+command_id = "pptx.align"
+kind = "dropdown"
+label = "Arrange"
+icon = "shapes"
+
+[[tabs.groups]]
+id = "editing"
+label = "Editing"
+
+[[tabs.groups.controls]]
+command_id = "edit.find-replace"
+kind = "large_button"
+label = "Find & Replace"
+icon = "find_replace"
+
+[[tabs]]
+id = "insert"
+label = "Insert"
+keytip = "N"
+
+[[tabs.groups]]
+id = "slides_insert"
+label = "Slides & Tables"
+
+[[tabs.groups.controls]]
+command_id = "pptx.new-slide"
+kind = "large_button"
+label = "New Slide"
+icon = "add_to_photos"
+
+[[tabs.groups.controls]]
+command_id = "insert.table"
+kind = "large_button"
+label = "Table"
+icon = "table"
+
+[[tabs.groups]]
+id = "images_shapes"
+label = "Images & Shapes"
+
+[[tabs.groups.controls]]
+command_id = "insert.image"
+kind = "large_button"
+label = "Pictures"
+icon = "image"
+
+[[tabs.groups.controls]]
+command_id = "insert.shape"
+kind = "large_button"
+label = "Shapes"
+icon = "shapes"
+
+[[tabs.groups.controls]]
+command_id = "insert.chart"
+kind = "large_button"
+label = "Chart"
+icon = "insert_chart"
+
+[[tabs.groups.controls]]
+command_id = "insert.text-box"
+kind = "small_button"
+label = "Text Box"
+icon = "text_fields"
+
+[[tabs.groups.controls]]
+command_id = "insert.comment"
+kind = "small_button"
+label = "Comment"
+icon = "add_comment"
+
+[[tabs]]
+id = "design"
+label = "Design"
+keytip = "G"
+
+[[tabs.groups]]
+id = "themes"
+label = "Themes & Background"
+
+[[tabs.groups.controls]]
+command_id = "pptx.slide-layouts.gallery"
+kind = "gallery"
+label = "Themes"
+icon = "style"
+
+[[tabs.groups.controls]]
+command_id = "pptx.background"
+kind = "large_button"
+label = "Background"
+icon = "format_color_fill"
+
+[[tabs]]
+id = "transitions"
+label = "Transitions"
+keytip = "K"
+
+[[tabs.groups]]
+id = "transition_slide"
+label = "Transition to This Slide"
+
+[[tabs.groups.controls]]
+command_id = "pptx.transitions"
+kind = "large_button"
+label = "Transitions"
+icon = "transition_slide"
+
+[[tabs]]
+id = "animations"
+label = "Animations"
+keytip = "A"
+
+[[tabs.groups]]
+id = "animation_tools"
+label = "Animation"
+
+[[tabs.groups.controls]]
+command_id = "pptx.animation.painter"
+kind = "large_button"
+label = "Animation Painter"
+icon = "format_paint"
+
+[[tabs.groups.controls]]
+command_id = "pptx.animation.copy"
+kind = "small_button"
+label = "Copy Anim"
+icon = "content_copy"
+
+[[tabs.groups.controls]]
+command_id = "pptx.animation.paste"
+kind = "small_button"
+label = "Paste Anim"
+icon = "content_paste"
+
+[[tabs]]
+id = "slide_show"
+label = "Slide Show"
+keytip = "S"
+
+[[tabs.groups]]
+id = "start_slideshow"
+label = "Start Slide Show"
+
+[[tabs.groups.controls]]
+command_id = "pptx.slideshow.from-start"
+kind = "large_button"
+label = "From Beginning"
+icon = "slideshow"
+keytip = "B"
+
+[[tabs.groups.controls]]
+command_id = "pptx.slideshow.from-current"
+kind = "large_button"
+label = "From Current"
+icon = "slideshow"
+keytip = "C"
+
+[[tabs]]
+id = "review"
+label = "Review"
+keytip = "R"
+
+[[tabs.groups]]
+id = "review_comments"
+label = "Comments"
+
+[[tabs.groups.controls]]
+command_id = "insert.comment"
+kind = "large_button"
+label = "New Comment"
+icon = "add_comment"
+
+[[tabs.groups.controls]]
+command_id = "edit.find-replace"
+kind = "small_button"
+label = "Find"
+icon = "find_replace"
+
+[[tabs]]
+id = "view"
+label = "View"
+keytip = "W"
+
+[[tabs.groups]]
+id = "presentation_views"
+label = "Presentation Views"
+
+[[tabs.groups.controls]]
+command_id = "pptx.view.normal"
+kind = "large_button"
+label = "Normal"
+icon = "slideshow"
+
+[[tabs.groups.controls]]
+command_id = "pptx.view.slide-sorter"
+kind = "small_button"
+label = "Slide Sorter"
+icon = "grid_on"
+
+[[tabs.groups.controls]]
+command_id = "pptx.view.notes"
+kind = "small_button"
+label = "Notes"
+icon = "description"
+
+[[tabs.groups.controls]]
+command_id = "view.zoom-fit"
+kind = "small_button"
+label = "Fit Window"
+icon = "zoom_in"
+
+[[tabs]]
+id = "shape_format"
+label = "Shape Format"
+keytip = "JD"
+contextual_scene = "shape"
+contextual_color = 12860956
+
+[[tabs.groups]]
+id = "shape_styles"
+label = "Shape Styles"
+dialog_launcher_command = "format-options"
+
+[[tabs.groups.controls]]
+command_id = "fill"
+kind = "large_button"
+label = "Shape Fill"
+icon = "format_color_fill"
+
+[[tabs.groups.controls]]
+command_id = "pptx.group"
+kind = "small_button"
+label = "Group"
+icon = "shapes"
+
+[[tabs.groups.controls]]
+command_id = "pptx.ungroup"
+kind = "small_button"
+label = "Ungroup"
+icon = "shapes"
+
+[[tabs.groups.controls]]
+command_id = "format-options"
+kind = "small_button"
+label = "Format Pane"
+icon = "settings"
+
+[[tabs]]
+id = "picture_format"
+label = "Picture Format"
+keytip = "JP"
+contextual_scene = "image"
+contextual_color = 12860956
+
+[[tabs.groups]]
+id = "picture_adjust"
+label = "Adjust"
+
+[[tabs.groups.controls]]
+command_id = "crop"
+kind = "large_button"
+label = "Crop"
+icon = "image"
+
+[[tabs.groups.controls]]
+command_id = "picture-color"
+kind = "small_button"
+label = "Color"
+icon = "format_color_fill"
+
+[[tabs.groups.controls]]
+command_id = "reset-image"
+kind = "small_button"
+label = "Reset"
+icon = "undo"
+
+[[tabs]]
+id = "table_design"
+label = "Table Design"
+keytip = "JT"
+contextual_scene = "table"
+contextual_color = 12860956
+
+[[tabs.groups]]
+id = "table_style"
+label = "Table Style"
+
+[[tabs.groups.controls]]
+command_id = "borders"
+kind = "large_button"
+label = "Borders"
+icon = "border_all"
+
+[[tabs.groups.controls]]
+command_id = "fill"
+kind = "large_button"
+label = "Shading"
+icon = "format_color_fill"

@@ -50,8 +50,30 @@ use crate::{i18n, settings};
 
 /// This build's version (version.txt's line for this platform at build time).
 const CURRENT: &str = env!("IBIS_VERSION");
+#[cfg(not(feature = "fluent-ui"))]
 const VERSION_URL: &str = "https://raw.githubusercontent.com/ibisjp/ibis-office/main/version.txt";
+#[cfg(not(feature = "fluent-ui"))]
 const RELEASES_URL: &str = "https://github.com/ibisjp/ibis-office/releases";
+
+#[cfg(not(feature = "fluent-ui"))]
+fn version_url() -> String {
+    VERSION_URL.to_string()
+}
+
+#[cfg(feature = "fluent-ui")]
+fn version_url() -> String {
+    ibis_office_fluent::updater_config::version_url()
+}
+
+#[cfg(not(feature = "fluent-ui"))]
+fn releases_url() -> String {
+    RELEASES_URL.to_string()
+}
+
+#[cfg(feature = "fluent-ui")]
+fn releases_url() -> String {
+    ibis_office_fluent::updater_config::releases_url()
+}
 /// Attempts at one version after which no more offers are made.
 const MAX_ATTEMPTS: u32 = 2;
 /// ibis inc.'s Apple developer team.
@@ -444,7 +466,7 @@ fn check() -> Found {
     cleanup_old_files();
     clear_attempts_if_updated();
 
-    let url = env("IBIS_UPDATE_URL_BASE").map(|base| format!("{}/version.txt", base.trim_end_matches('/'))).unwrap_or_else(|| VERSION_URL.to_string());
+    let url = env("IBIS_UPDATE_URL_BASE").map(|base| format!("{}/version.txt", base.trim_end_matches('/'))).unwrap_or_else(version_url);
     let text = match fetch_text(&url) {
         Ok(text) => text,
         Err(_) => return Found::Failed,
@@ -714,7 +736,10 @@ fn zip_names(version: &str) -> Vec<String> {
 fn zip_url(name: &str, version: &str) -> String {
     match env("IBIS_UPDATE_URL_BASE") {
         Some(base) => format!("{}/{name}", base.trim_end_matches('/')),
+        #[cfg(not(feature = "fluent-ui"))]
         None => format!("https://github.com/ibisjp/ibis-office/releases/download/v{version}/{name}"),
+        #[cfg(feature = "fluent-ui")]
+        None => ibis_office_fluent::updater_config::download_url(version, name),
     }
 }
 
@@ -927,15 +952,16 @@ async fn prompt(cx: &mut AsyncApp, level: PromptLevel, message: String, detail: 
 /// The title, the detail and the buttons' captions of the alert for a copy that cannot update itself.
 fn alert_words(kind: ManualKind, version: &str) -> (String, String, Vec<String>) {
     let open = i18n::text("fix.update.open-site").to_string();
+    let releases = releases_url();
     match kind {
         ManualKind::Flatpak => (
             i18n::format("fix.update.manual", &[("version", &version)]),
-            i18n::format("fix.update.flatpak.detail", &[("command", &flatpak_command(version)), ("url", &RELEASES_URL)]),
+            i18n::format("fix.update.flatpak.detail", &[("command", &flatpak_command(version)), ("url", &releases)]),
             vec![open, i18n::text("fix.update.copy-command").to_string(), "OK".to_string()],
         ),
         ManualKind::Source => (
             i18n::format("fix.update.manual", &[("version", &version)]),
-            i18n::format("fix.update.source.detail", &[("url", &RELEASES_URL)]),
+            i18n::format("fix.update.source.detail", &[("url", &releases)]),
             vec![open, "OK".to_string()],
         ),
         ManualKind::Translocated | ManualKind::Other => {
@@ -943,7 +969,7 @@ fn alert_words(kind: ManualKind, version: &str) -> (String, String, Vec<String>)
             let key = if kind == ManualKind::Translocated { "fix.update.translocated.detail" } else { "fix.update.failed.detail" };
             (
                 i18n::text("fix.update.failed").to_string(),
-                format!("{}\n\n{}", i18n::format(key, &[("url", &RELEASES_URL)]), i18n::format("fix.update.log-path", &[("log", &log)])),
+                format!("{}\n\n{}", i18n::format(key, &[("url", &releases)]), i18n::format("fix.update.log-path", &[("log", &log)])),
                 vec![open, "OK".to_string()],
             )
         }
@@ -960,7 +986,7 @@ async fn show_failed(cx: &mut AsyncApp, kind: ManualKind, version: &str) {
     }
     buttons.push(PromptButton::cancel(captions.next().unwrap_or_default()));
     match prompt(cx, PromptLevel::Warning, title, detail, buttons).await {
-        Some(0) => cx.update(|cx| crate::external::open_url(RELEASES_URL, cx)),
+        Some(0) => cx.update(|cx| crate::external::open_url(&releases_url(), cx)),
         Some(1) if copy => cx.update(|cx| cx.write_to_clipboard(ClipboardItem::new_string(flatpak_command(version)))),
         _ => {}
     }
@@ -1140,6 +1166,31 @@ mod tests {
             assert_eq!(arm, vec!["ibisOffice-0.9.0-Windows-arm64.zip".to_string(), "ibisOffice-0.9.0-Windows.zip".to_string()]);
         } else {
             assert_eq!(arm, plain);
+        }
+    }
+
+    #[test]
+    fn updater_urls_respect_fluent_ui_feature_boundary() {
+        let ver = version_url();
+        let rel = releases_url();
+        let dl = zip_url("ibisOffice-0.8.0-Linux.AppImage", "0.8.0");
+
+        #[cfg(feature = "fluent-ui")]
+        {
+            assert_eq!(ver, ibis_office_fluent::updater_config::version_url());
+            assert_eq!(rel, ibis_office_fluent::updater_config::releases_url());
+            assert_eq!(dl, ibis_office_fluent::updater_config::download_url("0.8.0", "ibisOffice-0.8.0-Linux.AppImage"));
+            for url in [&ver, &rel, &dl] {
+                assert!(!url.contains("ibisjp/ibis-office"), "fluent-ui updater URL leaked upstream: {url}");
+                assert!(url.contains(ibis_office_fluent::updater_config::repo()), "fluent-ui updater URL missing repo: {url}");
+            }
+        }
+
+        #[cfg(not(feature = "fluent-ui"))]
+        {
+            assert_eq!(ver, "https://raw.githubusercontent.com/ibisjp/ibis-office/main/version.txt");
+            assert_eq!(rel, "https://github.com/ibisjp/ibis-office/releases");
+            assert_eq!(dl, "https://github.com/ibisjp/ibis-office/releases/download/v0.8.0/ibisOffice-0.8.0-Linux.AppImage");
         }
     }
 }

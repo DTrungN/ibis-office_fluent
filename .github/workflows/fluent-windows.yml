@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+name: Fluent Windows (build, test, package)
+
+# By hand: gh workflow run fluent-windows.yml --ref feat/fluent-ui
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install Rust toolchain
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://win.rustup.rs/x86_64 -OutFile "$env:RUNNER_TEMP\rustup-init.exe"
+          & "$env:RUNNER_TEMP\rustup-init.exe" -y --profile minimal --default-toolchain stable
+          if ($LASTEXITCODE -ne 0) { throw 'rustup failed' }
+          "$env:USERPROFILE\.cargo\bin" | Out-File -Append -Encoding ascii $env:GITHUB_PATH
+      - name: Fluent crate tests
+        run: cargo test -p ibis-office-fluent
+      - name: Build zip (fluent-ui)
+        shell: pwsh
+        run: |
+          $env:CARGO_PROFILE_RELEASE_INCREMENTAL = 'false'
+          $env:CARGO_PROFILE_RELEASE_LTO = 'false'
+          cargo build --release -p ibis-office-app --features fluent-ui
+          if ($LASTEXITCODE -ne 0) { throw 'build failed' }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target\release\*.exe dist\ -ErrorAction SilentlyContinue
+          Compress-Archive -Path dist\* -DestinationPath ibisOffice-Fluent-Windows.zip -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ibisOffice-Fluent-Windows
+          path: ibisOffice-Fluent-Windows.zip

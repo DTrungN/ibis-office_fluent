@@ -254,14 +254,22 @@ pub fn init(cx: &mut App) {
         KeyBinding::new("backspace", DeleteSelection, context),
         KeyBinding::new("escape", CancelTool, context),
         // 表示の拡大・縮小（メニューの表示どおり。⌘= は ⌘+ のシフトなし）.
+        #[cfg(not(feature = "fluent-ui"))]
         KeyBinding::new(&secondary("+"), ViewZoomIn, context),
+        #[cfg(not(feature = "fluent-ui"))]
         KeyBinding::new(&secondary("="), ViewZoomIn, context),
+        #[cfg(not(feature = "fluent-ui"))]
         KeyBinding::new(&secondary("-"), ViewZoomOut, context),
+        #[cfg(not(feature = "fluent-ui"))]
         KeyBinding::new(&secondary("0"), ViewZoomActual, context),
         KeyBinding::new(&secondary("alt-0"), ViewZoomFit, context),
+        #[cfg(not(feature = "fluent-ui"))]
         KeyBinding::new("ctrl-alt-1", ToggleSlideGridView, context),
+        #[cfg(not(feature = "fluent-ui"))]
         KeyBinding::new("ctrl-alt-2", ToggleOutlineView, context),
+        #[cfg(not(feature = "fluent-ui"))]
         KeyBinding::new("ctrl-alt-3", ToggleNotesPageView, context),
+        #[cfg(not(feature = "fluent-ui"))]
         KeyBinding::new(&secondary("shift-n"), NewEditorWindow, context),
         KeyBinding::new(&secondary("alt-shift-c"), CopyAnimation, context),
         KeyBinding::new(&secondary("alt-shift-v"), PasteAnimation, context),
@@ -404,13 +412,16 @@ pub fn init(cx: &mut App) {
         // Starting the slide show: PowerPoint for Mac's Command-Shift-Return
         // (from the beginning) and Command-Return (from the slide shown);
         // F5 and Shift-F5 elsewhere, as PowerPoint for Windows.
+        #[cfg(not(feature = "fluent-ui"))]
         KeyBinding::new(if is_mac() { "cmd-shift-enter" } else { "f5" }, StartSlideshowFromBeginning, context),
+        #[cfg(not(feature = "fluent-ui"))]
         KeyBinding::new(if is_mac() { "alt-cmd-enter" } else { "alt-f5" }, StartPresenterView, context),
         // 挿入 > コメント: PowerPoint and Word for Mac's Option-Command-M
         // (Ctrl+Alt+M on Windows).
         KeyBinding::new(if is_mac() { "alt-cmd-m" } else { "ctrl-alt-m" }, InsertComment, context),
         // 挿入 > リンク: ⌘K (Ctrl+K), as PowerPoint.
         KeyBinding::new(&secondary("k"), InsertHyperlink, context),
+        #[cfg(not(feature = "fluent-ui"))]
         KeyBinding::new(if is_mac() { "cmd-enter" } else { "shift-f5" }, StartSlideshow, context),
         KeyBinding::new(&secondary("o"), Open, None),
         KeyBinding::new(&secondary("n"), NewDocument, None),
@@ -482,6 +493,8 @@ pub fn init(cx: &mut App) {
     // A document's text keys (the document担当's, in `docx/editing.rs`).
     cx.bind_keys(docx::key_bindings());
     cx.bind_keys(xlsx::key_bindings());
+    #[cfg(feature = "fluent-ui")]
+    bind_fluent_keys(cx);
     cx.on_action(|_: &Quit, cx| quit_asking_to_save(cx));
     // The Dock's Quit bypasses the app menu's Quit action. macOS asks before stopping its
     // event loop; other platform layers currently call on_quit only after their loop has ended.
@@ -504,6 +517,73 @@ pub fn init(cx: &mut App) {
         cx.on_action(|action: &OpenRecent, cx| shell::app::open_path_in_app(action.path.clone(), cx));
     }
     set_app_menus(cx);
+}
+
+#[cfg(feature = "fluent-ui")]
+fn bind_fluent_keys(cx: &mut App) {
+    use editor::fluent_actions;
+
+    let base = Some(editor::CONTEXT);
+    let word = Some(editor::FLUENT_WORD_CONTEXT);
+    let excel = Some(editor::FLUENT_EXCEL_CONTEXT);
+    let ppt = Some(editor::FLUENT_PPT_CONTEXT);
+    let secondary = |key: &str| format!("{}-{key}", secondary_modifier());
+
+    cx.bind_keys([
+        // Shared MS Office shortcuts across all 3 apps.
+        KeyBinding::new("f12", SaveAs, base),
+        KeyBinding::new("ctrl-f1", ToggleMenus, base),
+        KeyBinding::new("alt-q", fluent_actions::TellMeSearch, base),
+
+        // Word (FluentWord): Font dialog, Go To, Indent, Change Case, Zoom.
+        KeyBinding::new(&secondary("d"), fluent_actions::WordFontDialog, word),
+        KeyBinding::new(&secondary("g"), fluent_actions::WordGoTo, word),
+        KeyBinding::new(&secondary("m"), fluent_actions::WordIndent, word),
+        KeyBinding::new("shift-f3", fluent_actions::WordChangeCase, word),
+        KeyBinding::new(&secondary("+"), ViewZoomIn, word),
+        KeyBinding::new(&secondary("="), ViewZoomIn, word),
+        KeyBinding::new(&secondary("-"), ViewZoomOut, word),
+        KeyBinding::new(&secondary("0"), ViewZoomActual, word),
+
+        // Excel (FluentExcel): Replace (Ctrl+H), Hide Columns (Ctrl+0), AutoSum (Alt+=),
+        // Number formats (Ctrl+Shift+1..6), New Window (Ctrl+Shift+N).
+        KeyBinding::new(&secondary("h"), sheet_ui::OpenSheetFind, excel),
+        KeyBinding::new(&secondary("h"), sheet_ui::OpenSheetFind, Some(editor::SHEET_CONTEXT)),
+        KeyBinding::new("ctrl-0", sheet_ui::HideColumns, excel),
+        KeyBinding::new("alt-=", fluent_actions::ExcelAutoSum, excel),
+        KeyBinding::new("ctrl-shift-1", fluent_actions::ExcelNumberFormat1, excel),
+        KeyBinding::new("ctrl-shift-!", fluent_actions::ExcelNumberFormat1, excel),
+        KeyBinding::new("ctrl-shift-2", fluent_actions::ExcelNumberFormat2, excel),
+        KeyBinding::new("ctrl-shift-@", fluent_actions::ExcelNumberFormat2, excel),
+        KeyBinding::new("ctrl-shift-3", fluent_actions::ExcelNumberFormat3, excel),
+        KeyBinding::new("ctrl-shift-#", fluent_actions::ExcelNumberFormat3, excel),
+        KeyBinding::new("ctrl-shift-4", fluent_actions::ExcelNumberFormat4, excel),
+        KeyBinding::new("ctrl-shift-$", fluent_actions::ExcelNumberFormat4, excel),
+        KeyBinding::new("ctrl-shift-5", fluent_actions::ExcelNumberFormat5, excel),
+        KeyBinding::new("ctrl-shift-%", fluent_actions::ExcelNumberFormat5, excel),
+        KeyBinding::new("ctrl-shift-6", fluent_actions::ExcelNumberFormat6, excel),
+        KeyBinding::new("ctrl-shift-^", fluent_actions::ExcelNumberFormat6, excel),
+        KeyBinding::new(&secondary("shift-n"), NewEditorWindow, excel),
+
+        // PowerPoint (FluentPowerPoint): New Slide, Duplicate, Group/Ungroup, Slideshow,
+        // Slide views, Change Case, Zoom, New Window.
+        KeyBinding::new(&secondary("m"), AddSlide, ppt),
+        KeyBinding::new(&secondary("d"), DuplicatePresentationSelection, ppt),
+        KeyBinding::new(&secondary("g"), pptx::slide_view::GroupShapes, ppt),
+        KeyBinding::new(&secondary("shift-g"), pptx::slide_view::UngroupShapes, ppt),
+        KeyBinding::new(if is_mac() { "cmd-shift-enter" } else { "f5" }, StartSlideshowFromBeginning, ppt),
+        KeyBinding::new(if is_mac() { "cmd-enter" } else { "shift-f5" }, StartSlideshow, ppt),
+        KeyBinding::new(if is_mac() { "alt-cmd-enter" } else { "alt-f5" }, StartPresenterView, ppt),
+        KeyBinding::new("ctrl-alt-1", ToggleSlideGridView, ppt),
+        KeyBinding::new("ctrl-alt-2", ToggleOutlineView, ppt),
+        KeyBinding::new("ctrl-alt-3", ToggleNotesPageView, ppt),
+        KeyBinding::new("shift-f3", fluent_actions::PptChangeCase, ppt),
+        KeyBinding::new(&secondary("+"), ViewZoomIn, ppt),
+        KeyBinding::new(&secondary("="), ViewZoomIn, ppt),
+        KeyBinding::new(&secondary("-"), ViewZoomOut, ppt),
+        KeyBinding::new(&secondary("0"), ViewZoomActual, ppt),
+        KeyBinding::new(&secondary("shift-n"), NewEditorWindow, ppt),
+    ]);
 }
 
 
@@ -589,6 +669,9 @@ struct Args {
     bench_hz: Option<f64>,
     /// `--read-only`: open document in read-only viewing mode.
     read_only: bool,
+    /// `--app word|excel|ppt`: open directly into a blank Word, Excel, or PowerPoint window.
+    #[cfg(feature = "fluent-ui")]
+    app: Option<ibis_formats::Kind>,
 }
 
 /// A file read for a command-line export: one that asks for a password says so in words (the command line takes no password, which would stay in the process list and the shell history: GitHub issues #347, #352), not as the marker the windows ask by.
@@ -672,6 +755,15 @@ fn parse_args_from(arguments: impl IntoIterator<Item = String>) -> Result<Args, 
             // The Finder of old macOS passed `-psn_<number>` to a program it started: not an option and not a file.
             _ if arg.starts_with("-psn_") => {}
             "--read-only" => args.read_only = true,
+            #[cfg(feature = "fluent-ui")]
+            "--app" => {
+                args.app = Some(match value()?.to_ascii_lowercase().as_str() {
+                    "word" | "doc" | "docx" => ibis_formats::Kind::Document,
+                    "excel" | "sheet" | "xlsx" => ibis_formats::Kind::Workbook,
+                    "ppt" | "pptx" | "powerpoint" => ibis_formats::Kind::Presentation,
+                    other => return Err(format!("--app takes word, excel or ppt: {other}")),
+                });
+            }
             "--slide" => args.slide = Some(value()?.parse().map_err(|_| "--slide needs a slide number".to_string())?),
             "--export" => args.export = Some(value()?),
             "--text-layout" => {
@@ -944,19 +1036,47 @@ fn run_export(args: &Args, format: &str) -> Result<(), String> {
                 return export::row_heights(presentation, args.out_file.as_deref());
             }
             "ui" => {
-                // Without a file, the start view.
+                // Without a file, the start view (or a blank document of `--app` when fluent-ui is enabled).
                 let out_dir = args.out_dir.clone().unwrap_or_else(|| ".".into());
                 std::fs::create_dir_all(&out_dir).map_err(|e| format!("{}: {e}", out_dir.display()))?;
                 let document = match args.path.as_deref() {
                     Some(path) => Some(read_document(path).ok_or_else(|| format!("cannot open {}", path.display()))?),
-                    None => None,
+                    None => {
+                        #[cfg(feature = "fluent-ui")]
+                        {
+                            match args.app {
+                                Some(kind) => {
+                                    let opened = ibis_formats::blank_file(kind)
+                                        .and_then(ibis_formats::open)
+                                        .map_err(|e| e.to_string())?;
+                                    Some((opened.presentation, shell::file_actions::new_file_name(kind)))
+                                }
+                                None => None,
+                            }
+                        }
+                        #[cfg(not(feature = "fluent-ui"))]
+                        {
+                            None
+                        }
+                    }
                 };
                 let stem = args
                     .path
                     .as_deref()
                     .and_then(|path| path.file_stem())
                     .map(|s| s.to_string_lossy().into_owned())
-                    .unwrap_or_else(|| "start".into());
+                    .unwrap_or_else(|| {
+                        #[cfg(feature = "fluent-ui")]
+                        if let Some(kind) = args.app {
+                            return match kind {
+                                ibis_formats::Kind::Document => "word".into(),
+                                ibis_formats::Kind::Workbook => "excel".into(),
+                                ibis_formats::Kind::Presentation => "ppt".into(),
+                                _ => "start".into(),
+                            };
+                        }
+                        "start".into()
+                    });
                 return ui_snapshot::run(document, &out_dir, &stem, args.steps.as_deref().unwrap_or("start"));
             }
             "html" => {
@@ -1133,6 +1253,16 @@ pub fn run_native() {
         && args.bench_slideshow.is_none()
         && !args.read_only
         && args.slide.is_none()
+        && {
+            #[cfg(feature = "fluent-ui")]
+            {
+                args.app.is_none()
+            }
+            #[cfg(not(feature = "fluent-ui"))]
+            {
+                true
+            }
+        }
         && std::env::var_os("IBIS_NO_SINGLE_INSTANCE").is_none();
     #[cfg(any(windows, target_os = "linux"))]
     if single && single_instance::hand_over(&single_instance::requests_for(args.path.as_deref())) {
@@ -1244,6 +1374,8 @@ pub fn run_native() {
             };
             let opens_file = first.is_some();
             let read_only = args.read_only;
+            #[cfg(feature = "fluent-ui")]
+            let app_kind = args.app;
             match first {
                 Some((path, receiver)) => open_window_with(cx, move |editor, window, cx| {
                     editor.read_only = read_only;
@@ -1253,7 +1385,15 @@ pub fn run_native() {
                         bench_slideshow::start(slides, out, frames, hz, window, cx);
                     }
                 }),
-                None => open_window_with(cx, move |editor, _, _| editor.read_only = read_only),
+                None => open_window_with(cx, move |editor, window, cx| {
+                    editor.read_only = read_only;
+                    #[cfg(feature = "fluent-ui")]
+                    if let Some(kind) = app_kind {
+                        editor.new_file(kind, window, cx);
+                    }
+                    #[cfg(not(feature = "fluent-ui"))]
+                    let _ = (window, cx);
+                }),
             }
             rest.into_iter().for_each(|p| open_path_from_launch(p, cx));
             timing::mark("window");
@@ -1846,5 +1986,33 @@ mod read_guard_tests {
         let failed: Result<u8, String> = super::catch_read_panic(path, || panic!("a reader's mistake"));
         assert_eq!(failed.unwrap_err(), crate::shell::i18n::text("file.read-crashed").to_string());
         assert_eq!(super::catch_read_panic(path, || Ok::<u8, String>(7)), Ok(7));
+    }
+}
+
+#[cfg(all(test, feature = "fluent-ui"))]
+mod cli_help_fluent_tests {
+    fn args(list: &[&str]) -> Vec<String> {
+        list.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn app_launcher_flag_parses_word_excel_ppt() {
+        let word = crate::parse_args_from(args(&["--app", "word"])).expect("--app word");
+        assert_eq!(word.app, Some(ibis_formats::Kind::Document));
+
+        let excel = crate::parse_args_from(args(&["--app", "excel"])).expect("--app excel");
+        assert_eq!(excel.app, Some(ibis_formats::Kind::Workbook));
+
+        let ppt = crate::parse_args_from(args(&["--app", "ppt"])).expect("--app ppt");
+        assert_eq!(ppt.app, Some(ibis_formats::Kind::Presentation));
+    }
+
+    #[test]
+    fn app_launcher_flag_rejects_invalid_value() {
+        let err = crate::parse_args_from(args(&["--app", "foo"])).err().unwrap_or_default();
+        assert!(
+            err.contains("--app takes word, excel or ppt"),
+            "unexpected error for invalid --app value: {err}"
+        );
     }
 }

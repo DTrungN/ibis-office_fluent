@@ -1,0 +1,529 @@
+app = "word"
+
+[[tabs]]
+id = "home"
+label = "Home"
+keytip = "H"
+
+[[tabs.groups]]
+id = "clipboard"
+label = "Clipboard"
+
+[[tabs.groups.controls]]
+command_id = "edit.paste"
+kind = "split_button"
+label = "Paste"
+icon = "content_paste"
+keytip = "V"
+
+[[tabs.groups.controls]]
+command_id = "edit.cut"
+kind = "small_button"
+label = "Cut"
+icon = "content_cut"
+keytip = "X"
+
+[[tabs.groups.controls]]
+command_id = "edit.copy"
+kind = "small_button"
+label = "Copy"
+icon = "content_copy"
+keytip = "C"
+
+[[tabs.groups.controls]]
+command_id = "edit.copy-format"
+kind = "small_button"
+label = "Format Painter"
+icon = "format_paint"
+keytip = "FP"
+
+[[tabs.groups]]
+id = "font"
+label = "Font"
+dialog_launcher_command = "docx.font.custom"
+
+[[tabs.groups.controls]]
+command_id = "bold"
+kind = "small_button"
+label = "Bold"
+icon = "format_bold"
+keytip = "1"
+
+[[tabs.groups.controls]]
+command_id = "italic"
+kind = "small_button"
+label = "Italic"
+icon = "format_italic"
+keytip = "2"
+
+[[tabs.groups.controls]]
+command_id = "underline"
+kind = "small_button"
+label = "Underline"
+icon = "format_underlined"
+keytip = "3"
+
+[[tabs.groups.controls]]
+command_id = "strikethrough"
+kind = "small_button"
+label = "Strikethrough"
+icon = "format_strikethrough"
+keytip = "4"
+
+[[tabs.groups.controls]]
+command_id = "text-color"
+kind = "split_button"
+label = "Font Color"
+icon = "format_color_text"
+keytip = "FC"
+
+[[tabs.groups.controls]]
+command_id = "highlight"
+kind = "split_button"
+label = "Highlight"
+icon = "ink_highlighter"
+keytip = "I"
+
+[[tabs.groups.controls]]
+command_id = "clear-format"
+kind = "small_button"
+label = "Clear"
+icon = "format_clear"
+keytip = "E"
+
+[[tabs.groups]]
+id = "paragraph"
+label = "Paragraph"
+dialog_launcher_command = "file.page-setup"
+
+[[tabs.groups.controls]]
+command_id = "bullets"
+kind = "small_button"
+label = "Bullets"
+icon = "format_list_bulleted"
+keytip = "U"
+
+[[tabs.groups.controls]]
+command_id = "numbered"
+kind = "small_button"
+label = "Numbering"
+icon = "format_list_numbered"
+keytip = "N"
+
+[[tabs.groups.controls]]
+command_id = "indent-less"
+kind = "small_button"
+label = "Decrease"
+icon = "format_indent_decrease"
+keytip = "AO"
+
+[[tabs.groups.controls]]
+command_id = "indent-more"
+kind = "small_button"
+label = "Increase"
+icon = "format_indent_increase"
+keytip = "AI"
+
+[[tabs.groups.controls]]
+command_id = "line-spacing"
+kind = "dropdown"
+label = "Spacing"
+icon = "format_line_spacing"
+keytip = "K"
+
+[[tabs.groups.controls]]
+command_id = "formatting-marks"
+kind = "small_button"
+label = "Marks"
+icon = "style"
+keytip = "8"
+
+[[tabs.groups]]
+id = "styles"
+label = "Styles"
+dialog_launcher_command = "docx.font.custom"
+
+[[tabs.groups.controls]]
+command_id = "docx.styles.gallery"
+kind = "gallery"
+label = "Styles"
+icon = "style"
+keytip = "L"
+
+[[tabs.groups]]
+id = "editing"
+label = "Editing"
+
+[[tabs.groups.controls]]
+command_id = "edit.find-replace"
+kind = "large_button"
+label = "Find & Replace"
+icon = "find_replace"
+keytip = "R"
+
+[[tabs.groups.controls]]
+command_id = "edit.go-to"
+kind = "small_button"
+label = "Go To"
+icon = "search"
+keytip = "FD"
+
+[[tabs.groups.controls]]
+command_id = "edit.select-all"
+kind = "small_button"
+label = "Select All"
+icon = "style"
+keytip = "SL"
+
+[[tabs]]
+id = "insert"
+label = "Insert"
+keytip = "N"
+
+[[tabs.groups]]
+id = "pages"
+label = "Pages"
+
+[[tabs.groups.controls]]
+command_id = "docx.cover"
+kind = "large_button"
+label = "Cover Page"
+icon = "description"
+
+[[tabs.groups.controls]]
+command_id = "docx.blank-page"
+kind = "small_button"
+label = "Blank Page"
+icon = "note_add"
+
+[[tabs.groups.controls]]
+command_id = "docx.page-break"
+kind = "small_button"
+label = "Page Break"
+icon = "insert_page_break"
+keytip = "B"
+
+[[tabs.groups]]
+id = "tables"
+label = "Tables"
+
+[[tabs.groups.controls]]
+command_id = "insert.table"
+kind = "large_button"
+label = "Table"
+icon = "table"
+keytip = "T"
+
+[[tabs.groups]]
+id = "illustrations"
+label = "Illustrations"
+
+[[tabs.groups.controls]]
+command_id = "insert.image"
+kind = "large_button"
+label = "Pictures"
+icon = "image"
+keytip = "P"
+
+[[tabs.groups.controls]]
+command_id = "insert.shape"
+kind = "dropdown"
+label = "Shapes"
+icon = "shapes"
+keytip = "SH"
+
+[[tabs.groups.controls]]
+command_id = "insert.chart"
+kind = "large_button"
+label = "Chart"
+icon = "insert_chart"
+keytip = "C"
+
+[[tabs.groups]]
+id = "links_comments"
+label = "Links & Comments"
+
+[[tabs.groups.controls]]
+command_id = "insert.link"
+kind = "small_button"
+label = "Link"
+icon = "link"
+keytip = "I"
+
+[[tabs.groups.controls]]
+command_id = "insert.comment"
+kind = "small_button"
+label = "Comment"
+icon = "add_comment"
+keytip = "L"
+
+[[tabs.groups]]
+id = "header_footer"
+label = "Header & Footer"
+
+[[tabs.groups.controls]]
+command_id = "docx.header-footer"
+kind = "small_button"
+label = "Header & Footer"
+icon = "description"
+
+[[tabs.groups.controls]]
+command_id = "docx.page-number"
+kind = "small_button"
+label = "Page Number"
+icon = "style"
+
+[[tabs.groups.controls]]
+command_id = "insert.text-box"
+kind = "small_button"
+label = "Text Box"
+icon = "text_fields"
+
+[[tabs]]
+id = "design"
+label = "Design"
+keytip = "G"
+
+[[tabs.groups]]
+id = "document_formatting"
+label = "Document Formatting"
+
+[[tabs.groups.controls]]
+command_id = "docx.styles.gallery"
+kind = "gallery"
+label = "Style Set"
+icon = "style"
+
+[[tabs.groups.controls]]
+command_id = "format.clear"
+kind = "small_button"
+label = "Reset Style"
+icon = "format_clear"
+
+[[tabs]]
+id = "layout"
+label = "Layout"
+keytip = "P"
+
+[[tabs.groups]]
+id = "page_setup"
+label = "Page Setup"
+dialog_launcher_command = "file.page-setup"
+
+[[tabs.groups.controls]]
+command_id = "file.page-setup"
+kind = "large_button"
+label = "Page Setup"
+icon = "settings"
+
+[[tabs.groups.controls]]
+command_id = "docx.column-break"
+kind = "small_button"
+label = "Column Break"
+icon = "insert_page_break"
+
+[[tabs.groups.controls]]
+command_id = "docx.page-break"
+kind = "small_button"
+label = "Page Break"
+icon = "insert_page_break"
+
+[[tabs]]
+id = "references"
+label = "References"
+keytip = "S"
+
+[[tabs.groups]]
+id = "toc"
+label = "Table of Contents"
+
+[[tabs.groups.controls]]
+command_id = "docx.table-of-contents"
+kind = "large_button"
+label = "Table of Contents"
+icon = "description"
+
+[[tabs.groups.controls]]
+command_id = "docx.bookmark"
+kind = "small_button"
+label = "Bookmark"
+icon = "link"
+
+[[tabs.groups.controls]]
+command_id = "docx.cross-reference"
+kind = "small_button"
+label = "Cross-ref"
+icon = "link"
+
+[[tabs]]
+id = "review"
+label = "Review"
+keytip = "R"
+
+[[tabs.groups]]
+id = "proofing"
+label = "Proofing"
+
+[[tabs.groups.controls]]
+command_id = "edit.find-replace"
+kind = "large_button"
+label = "Find & Check"
+icon = "spellcheck"
+
+[[tabs.groups.controls]]
+command_id = "insert.comment"
+kind = "large_button"
+label = "New Comment"
+icon = "add_comment"
+
+[[tabs.groups.controls]]
+command_id = "file.protect"
+kind = "small_button"
+label = "Protect"
+icon = "info"
+
+[[tabs]]
+id = "view"
+label = "View"
+keytip = "W"
+
+[[tabs.groups]]
+id = "views"
+label = "Views"
+
+[[tabs.groups.controls]]
+command_id = "docx.print-layout"
+kind = "large_button"
+label = "Print Layout"
+icon = "description"
+
+[[tabs.groups.controls]]
+command_id = "docx.view.web-layout"
+kind = "small_button"
+label = "Web Layout"
+icon = "description"
+
+[[tabs.groups.controls]]
+command_id = "docx.view.outline"
+kind = "small_button"
+label = "Outline"
+icon = "format_list_bulleted"
+
+[[tabs.groups.controls]]
+command_id = "docx.view.read-mode"
+kind = "small_button"
+label = "Read Mode"
+icon = "description"
+
+[[tabs.groups]]
+id = "show"
+label = "Show"
+
+[[tabs.groups.controls]]
+command_id = "docx.ruler"
+kind = "small_button"
+label = "Ruler"
+icon = "grid_on"
+
+[[tabs.groups.controls]]
+command_id = "docx.gridlines"
+kind = "small_button"
+label = "Gridlines"
+icon = "grid_on"
+
+[[tabs.groups.controls]]
+command_id = "docx.navigation-pane"
+kind = "small_button"
+label = "Navigation"
+icon = "search"
+
+[[tabs.groups]]
+id = "zoom"
+label = "Zoom"
+
+[[tabs.groups.controls]]
+command_id = "view.zoom-dialog"
+kind = "large_button"
+label = "Zoom"
+icon = "zoom_in"
+
+[[tabs.groups.controls]]
+command_id = "view.zoom-100"
+kind = "small_button"
+label = "100%"
+icon = "zoom_out"
+
+[[tabs]]
+id = "table_design"
+label = "Table Design"
+keytip = "JT"
+contextual_scene = "table"
+contextual_color = 1596093
+
+[[tabs.groups]]
+id = "table_borders"
+label = "Borders & Shading"
+
+[[tabs.groups.controls]]
+command_id = "borders"
+kind = "large_button"
+label = "Borders"
+icon = "border_all"
+
+[[tabs.groups.controls]]
+command_id = "fill"
+kind = "large_button"
+label = "Shading"
+icon = "format_color_fill"
+
+[[tabs]]
+id = "table_layout"
+label = "Layout"
+keytip = "JL"
+contextual_scene = "table"
+contextual_color = 1596093
+
+[[tabs.groups]]
+id = "table_tools"
+label = "Table"
+
+[[tabs.groups.controls]]
+command_id = "insert.table"
+kind = "large_button"
+label = "Table Options"
+icon = "table"
+
+[[tabs.groups.controls]]
+command_id = "format.options"
+kind = "small_button"
+label = "Properties"
+icon = "settings"
+
+[[tabs]]
+id = "picture_format"
+label = "Picture Format"
+keytip = "JP"
+contextual_scene = "image"
+contextual_color = 1596093
+
+[[tabs.groups]]
+id = "picture_adjust"
+label = "Adjust"
+
+[[tabs.groups.controls]]
+command_id = "crop"
+kind = "large_button"
+label = "Crop"
+icon = "image"
+
+[[tabs.groups.controls]]
+command_id = "reset-image"
+kind = "small_button"
+label = "Reset"
+icon = "undo"
+
+[[tabs.groups.controls]]
+command_id = "replace-image"
+kind = "small_button"
+label = "Replace"
+icon = "image"

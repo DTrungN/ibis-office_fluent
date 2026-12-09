@@ -1,0 +1,490 @@
+app = "excel"
+
+[[tabs]]
+id = "home"
+label = "Home"
+keytip = "H"
+
+[[tabs.groups]]
+id = "clipboard"
+label = "Clipboard"
+
+[[tabs.groups.controls]]
+command_id = "edit.paste"
+kind = "split_button"
+label = "Paste"
+icon = "content_paste"
+keytip = "V"
+
+[[tabs.groups.controls]]
+command_id = "edit.cut"
+kind = "small_button"
+label = "Cut"
+icon = "content_cut"
+keytip = "X"
+
+[[tabs.groups.controls]]
+command_id = "edit.copy"
+kind = "small_button"
+label = "Copy"
+icon = "content_copy"
+keytip = "C"
+
+[[tabs.groups.controls]]
+command_id = "edit.copy-format"
+kind = "small_button"
+label = "Format Painter"
+icon = "format_paint"
+keytip = "FP"
+
+[[tabs.groups]]
+id = "font"
+label = "Font"
+dialog_launcher_command = "xlsx.format-cells"
+
+[[tabs.groups.controls]]
+command_id = "bold"
+kind = "small_button"
+label = "Bold"
+icon = "format_bold"
+keytip = "1"
+
+[[tabs.groups.controls]]
+command_id = "italic"
+kind = "small_button"
+label = "Italic"
+icon = "format_italic"
+keytip = "2"
+
+[[tabs.groups.controls]]
+command_id = "underline"
+kind = "small_button"
+label = "Underline"
+icon = "format_underlined"
+keytip = "3"
+
+[[tabs.groups.controls]]
+command_id = "borders"
+kind = "dropdown"
+label = "Borders"
+icon = "border_all"
+keytip = "B"
+
+[[tabs.groups.controls]]
+command_id = "fill"
+kind = "split_button"
+label = "Fill Color"
+icon = "format_color_fill"
+keytip = "H"
+
+[[tabs.groups.controls]]
+command_id = "text-color"
+kind = "split_button"
+label = "Font Color"
+icon = "format_color_text"
+keytip = "FC"
+
+[[tabs.groups]]
+id = "alignment"
+label = "Alignment"
+dialog_launcher_command = "xlsx.format-cells"
+
+[[tabs.groups.controls]]
+command_id = "wrap"
+kind = "small_button"
+label = "Wrap Text"
+icon = "wrap_text"
+keytip = "W"
+
+[[tabs.groups.controls]]
+command_id = "merge"
+kind = "split_button"
+label = "Merge"
+icon = "cell_merge"
+keytip = "M"
+
+[[tabs.groups.controls]]
+command_id = "indent-less"
+kind = "small_button"
+label = "Decrease"
+icon = "format_indent_decrease"
+
+[[tabs.groups.controls]]
+command_id = "indent-more"
+kind = "small_button"
+label = "Increase"
+icon = "format_indent_increase"
+
+[[tabs.groups]]
+id = "number"
+label = "Number"
+dialog_launcher_command = "xlsx.format-cells"
+
+[[tabs.groups.controls]]
+command_id = "number-format"
+kind = "dropdown"
+label = "Number Format"
+icon = "functions"
+keytip = "N"
+
+[[tabs.groups.controls]]
+command_id = "currency"
+kind = "small_button"
+label = "Currency"
+icon = "functions"
+keytip = "AN"
+
+[[tabs.groups.controls]]
+command_id = "percent"
+kind = "small_button"
+label = "Percent"
+icon = "functions"
+keytip = "P"
+
+[[tabs.groups.controls]]
+command_id = "comma"
+kind = "small_button"
+label = "Comma"
+icon = "functions"
+keytip = "K"
+
+[[tabs.groups]]
+id = "styles"
+label = "Styles"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.conditional-formatting"
+kind = "large_button"
+label = "Conditional"
+icon = "rule"
+keytip = "L"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.format-as-table"
+kind = "large_button"
+label = "Format Table"
+icon = "table_chart"
+keytip = "T"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.cell-styles.gallery"
+kind = "gallery"
+label = "Cell Styles"
+icon = "style"
+keytip = "J"
+
+[[tabs.groups]]
+id = "cells"
+label = "Cells"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.insert-row-above"
+kind = "small_button"
+label = "Insert Row"
+icon = "table"
+keytip = "I"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.delete-row"
+kind = "small_button"
+label = "Delete Row"
+icon = "close"
+keytip = "D"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.format-cells"
+kind = "small_button"
+label = "Format"
+icon = "settings"
+keytip = "O"
+
+[[tabs.groups]]
+id = "editing"
+label = "Editing"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.autosum"
+kind = "large_button"
+label = "AutoSum"
+icon = "functions"
+keytip = "U"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.sort"
+kind = "small_button"
+label = "Sort"
+icon = "sort"
+keytip = "S"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.filter"
+kind = "small_button"
+label = "Filter"
+icon = "filter_alt"
+keytip = "SF"
+
+[[tabs.groups.controls]]
+command_id = "edit.find-replace"
+kind = "small_button"
+label = "Find"
+icon = "find_replace"
+keytip = "FD"
+
+[[tabs]]
+id = "insert"
+label = "Insert"
+keytip = "N"
+
+[[tabs.groups]]
+id = "tables"
+label = "Tables"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.insert-table"
+kind = "large_button"
+label = "Table"
+icon = "table"
+keytip = "T"
+
+[[tabs.groups]]
+id = "charts"
+label = "Charts"
+
+[[tabs.groups.controls]]
+command_id = "insert.chart"
+kind = "large_button"
+label = "Chart"
+icon = "bar_chart"
+keytip = "C"
+
+[[tabs.groups.controls]]
+command_id = "insert.image"
+kind = "small_button"
+label = "Pictures"
+icon = "image"
+
+[[tabs.groups.controls]]
+command_id = "insert.shape"
+kind = "small_button"
+label = "Shapes"
+icon = "shapes"
+
+[[tabs.groups]]
+id = "links"
+label = "Links & Notes"
+
+[[tabs.groups.controls]]
+command_id = "insert.link"
+kind = "small_button"
+label = "Link"
+icon = "link"
+
+[[tabs.groups.controls]]
+command_id = "insert.comment"
+kind = "small_button"
+label = "Comment"
+icon = "add_comment"
+
+[[tabs]]
+id = "page_layout"
+label = "Page Layout"
+keytip = "P"
+
+[[tabs.groups]]
+id = "page_setup"
+label = "Page Setup"
+dialog_launcher_command = "file.page-setup"
+
+[[tabs.groups.controls]]
+command_id = "file.page-setup"
+kind = "large_button"
+label = "Page Setup"
+icon = "settings"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.gridlines"
+kind = "small_button"
+label = "Gridlines"
+icon = "grid_on"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.headings"
+kind = "small_button"
+label = "Headings"
+icon = "table_chart"
+
+[[tabs]]
+id = "formulas"
+label = "Formulas"
+keytip = "M"
+
+[[tabs.groups]]
+id = "function_library"
+label = "Function Library"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.autosum"
+kind = "large_button"
+label = "AutoSum"
+icon = "functions"
+
+[[tabs.groups.controls]]
+command_id = "functions"
+kind = "large_button"
+label = "Insert Function"
+icon = "functions"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.named-ranges"
+kind = "small_button"
+label = "Name Manager"
+icon = "style"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.show-formulas"
+kind = "small_button"
+label = "Show Formulas"
+icon = "functions"
+
+[[tabs]]
+id = "data"
+label = "Data"
+keytip = "A"
+
+[[tabs.groups]]
+id = "sort_filter"
+label = "Sort & Filter"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.sort"
+kind = "large_button"
+label = "Sort"
+icon = "sort"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.filter"
+kind = "large_button"
+label = "Filter"
+icon = "filter_alt"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.validation"
+kind = "small_button"
+label = "Validation"
+icon = "rule"
+
+[[tabs]]
+id = "review"
+label = "Review"
+keytip = "R"
+
+[[tabs.groups]]
+id = "review_tools"
+label = "Comments & Protect"
+
+[[tabs.groups.controls]]
+command_id = "insert.comment"
+kind = "large_button"
+label = "New Comment"
+icon = "add_comment"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.protect"
+kind = "large_button"
+label = "Protect Sheet"
+icon = "info"
+
+[[tabs]]
+id = "view"
+label = "View"
+keytip = "W"
+
+[[tabs.groups]]
+id = "workbook_views"
+label = "Workbook Views"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.normal-view"
+kind = "large_button"
+label = "Normal"
+icon = "grid_on"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.page-layout"
+kind = "small_button"
+label = "Page Layout"
+icon = "description"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.page-break-preview"
+kind = "small_button"
+label = "Page Break"
+icon = "insert_page_break"
+
+[[tabs.groups]]
+id = "window_freeze"
+label = "Window"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.freeze-panes"
+kind = "large_button"
+label = "Freeze Panes"
+icon = "table_chart"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.formula-bar"
+kind = "small_button"
+label = "Formula Bar"
+icon = "functions"
+
+[[tabs.groups.controls]]
+command_id = "view.zoom-dialog"
+kind = "small_button"
+label = "Zoom"
+icon = "zoom_in"
+
+[[tabs]]
+id = "table_design"
+label = "Table Design"
+keytip = "JT"
+contextual_scene = "table"
+contextual_color = 1080385
+
+[[tabs.groups]]
+id = "table_styles"
+label = "Table Styles"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.format-as-table"
+kind = "large_button"
+label = "Table Style"
+icon = "table_chart"
+
+[[tabs.groups.controls]]
+command_id = "xlsx.filter"
+kind = "small_button"
+label = "Filter"
+icon = "filter_alt"
+
+[[tabs]]
+id = "picture_format"
+label = "Picture Format"
+keytip = "JP"
+contextual_scene = "image"
+contextual_color = 1080385
+
+[[tabs.groups]]
+id = "picture_adjust"
+label = "Adjust"
+
+[[tabs.groups.controls]]
+command_id = "crop"
+kind = "large_button"
+label = "Crop"
+icon = "image"
+
+[[tabs.groups.controls]]
+command_id = "reset-image"
+kind = "small_button"
+label = "Reset"
+icon = "undo"

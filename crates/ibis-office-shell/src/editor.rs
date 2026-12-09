@@ -36,6 +36,373 @@ pub const SHEET_CONTEXT: &str = "SheetWorkspace";
 /// scroll through its pages, as in Word.
 pub const DOCUMENT_CONTEXT: &str = "DocumentWorkspace";
 
+#[cfg(feature = "fluent-ui")]
+pub const FLUENT_WORD_CONTEXT: &str = "FluentWord";
+#[cfg(feature = "fluent-ui")]
+pub const FLUENT_EXCEL_CONTEXT: &str = "FluentExcel";
+#[cfg(feature = "fluent-ui")]
+pub const FLUENT_PPT_CONTEXT: &str = "FluentPowerPoint";
+
+#[cfg(feature = "fluent-ui")]
+pub mod fluent_actions {
+    use gpui_kit::*;
+
+    actions!(
+        ibis_fluent,
+        [
+            TellMeSearch,
+            WordFontDialog,
+            WordGoTo,
+            WordIndent,
+            WordChangeCase,
+            ExcelAutoSum,
+            ExcelNumberFormat1,
+            ExcelNumberFormat2,
+            ExcelNumberFormat3,
+            ExcelNumberFormat4,
+            ExcelNumberFormat5,
+            ExcelNumberFormat6,
+            PptChangeCase,
+        ]
+    );
+}
+
+#[cfg(feature = "fluent-ui")]
+impl BaseEditor {
+    /// Maps the currently open document kind to [`ibis_office_fluent::contract::AppKind`].
+    pub fn fluent_app_kind(&self) -> ibis_office_fluent::contract::AppKind {
+        use ibis_office_fluent::contract::AppKind;
+        if !self.has_document {
+            return AppKind::Start;
+        }
+        match self.kind() {
+            ibis_formats::Kind::Document => AppKind::Word,
+            ibis_formats::Kind::Workbook => AppKind::Excel,
+            ibis_formats::Kind::Presentation => AppKind::PowerPoint,
+            ibis_formats::Kind::Pdf => AppKind::Pdf,
+            ibis_formats::Kind::Diagram => AppKind::Diagram,
+        }
+    }
+
+    /// Executes a shell command by `command_id` (from KeyTips, Fluent keymaps, or Ribbon)
+    /// without duplicating any format business logic.
+    pub fn run_fluent_command(&mut self, command_id: &str, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if command_id == "help.search" {
+            self.open_toolbar_menu_search(window, cx);
+            return true;
+        }
+        if command_id == "view.menus" {
+            if !self.show_menu_bar {
+                self.show_menu_bar = true;
+                self.chrome_compact = false;
+                self.fluent.ribbon_collapsed = false;
+            } else {
+                self.chrome_compact = !self.chrome_compact;
+                self.fluent.ribbon_collapsed = self.chrome_compact;
+            }
+            cx.notify();
+            return true;
+        }
+
+        // Excel Ctrl+Shift+1..6 number format index lookup in the existing `number-format` toolbar dropdown.
+        let number_format_index = match command_id {
+            "xlsx.number-format.number" => Some(2),
+            "xlsx.number-format.currency" => Some(3),
+            "xlsx.number-format.date" => Some(5),
+            "xlsx.number-format.time" => Some(7),
+            "xlsx.number-format.percent" => Some(8),
+            "xlsx.number-format.scientific" => Some(10),
+            _ => None,
+        };
+        if let Some(target_idx) = number_format_index {
+            for item in self.toolbar_items_default() {
+                if let crate::chrome::ToolItem::Button(btn) = item
+                    && btn.id == "number-format"
+                    && let Some(entries) = btn.menu
+                {
+                    let mut idx = 0usize;
+                    for entry in entries {
+                        if let crate::chrome::MenuEntry::Item(menu_item) = entry {
+                            if idx == target_idx {
+                                if menu_item.enabled()
+                                    && let Some(handler) = menu_item.handler
+                                {
+                                    handler(self, window, cx);
+                                    return true;
+                                }
+                                return false;
+                            }
+                            idx += 1;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        let (_, registry) = self.menu_bar_menus_and_registry();
+        if let Some(crate::chrome::MenuEntry::Item(item)) = registry.entry(command_id)
+            && item.enabled()
+            && let Some(handler) = item.handler.clone()
+        {
+            handler(self, window, cx);
+            return true;
+        }
+
+        for item in self.toolbar_items_default() {
+            if let crate::chrome::ToolItem::Button(btn) = item
+                && btn.id == command_id
+                && !btn.disabled
+                && let Some(handler) = btn.handler.or(btn.quick)
+            {
+                handler(self, window, cx);
+                return true;
+            }
+        }
+        false
+    }
+
+    fn fluent_key_down(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.has_document || self.show_running() {
+            return;
+        }
+        let app = self.fluent_app_kind();
+        self.fluent.keytips.set_app(app);
+        let ks = &event.keystroke;
+        match self.fluent.keytips.on_key_down(
+            ks.key.as_str(),
+            ks.modifiers.alt,
+            ks.modifiers.control,
+            ks.modifiers.shift,
+        ) {
+            ibis_office_fluent::keymap::keytips::KeyTipsOutcome::Ignored => {}
+            ibis_office_fluent::keymap::keytips::KeyTipsOutcome::Consumed => {
+                cx.stop_propagation();
+                cx.notify();
+            }
+            ibis_office_fluent::keymap::keytips::KeyTipsOutcome::Execute(cmd_id) => {
+                self.run_fluent_command(&cmd_id, window, cx);
+                cx.stop_propagation();
+                cx.notify();
+            }
+        }
+    }
+
+    /// Builds a shell-agnostic [`ibis_office_fluent::contract::ChromeSnapshot`] for rendering
+    /// the Microsoft 365 Windows 11 Titlebar, Floating Ribbon Card, Backstage, and Status Bar.
+    pub fn build_fluent_snapshot(&self, window: &Window) -> ibis_office_fluent::contract::ChromeSnapshot {
+        use ibis_office_fluent::contract::{ChromeSnapshot, CommandEntry, ToolbarScene};
+
+        let (_, registry) = self.menu_bar_menus_and_registry();
+        let mut commands: Vec<CommandEntry> = Vec::with_capacity(registry.commands.len() + 32);
+        let mut seen_ids = std::collections::HashSet::with_capacity(registry.commands.len() + 32);
+
+        for cmd in &registry.commands {
+            if seen_ids.insert(cmd.id) {
+                commands.push(CommandEntry {
+                    id: cmd.id.to_string(),
+                    label: cmd.label.to_string(),
+                    icon: cmd.icon.map(str::to_string),
+                    shortcut: cmd.shortcut.map(str::to_string),
+                    enabled: cmd.enabled,
+                    checked: cmd.checked,
+                    has_submenu: false,
+                    color_bar: None,
+                    value_text: None,
+                });
+            }
+        }
+
+        for item in self.toolbar_items_default() {
+            if let crate::chrome::ToolItem::Button(btn) = item
+                && seen_ids.insert(btn.id)
+            {
+                commands.push(CommandEntry {
+                    id: btn.id.to_string(),
+                    label: btn.text.as_ref().map(|t| t.to_string()).unwrap_or_else(|| btn.tooltip.to_string()),
+                    icon: btn.icon.map(str::to_string),
+                    shortcut: None,
+                    enabled: !btn.disabled,
+                    checked: btn.on,
+                    has_submenu: btn.menu.is_some(),
+                    color_bar: None,
+                    value_text: btn.text.map(|t| t.to_string()),
+                });
+            }
+        }
+
+        let scene = ToolbarScene::new(with_format!(self, toolbar_scene(self)));
+        let active_contexts = crate::menu_context::visible_contexts(&self.context_state())
+            .into_iter()
+            .map(|ctx| format!("{ctx:?}"))
+            .collect();
+
+        let title = self
+            .file_name
+            .as_ref()
+            .map(|s| s.to_string())
+            .unwrap_or_default();
+
+        ChromeSnapshot {
+            app: self.fluent_app_kind(),
+            title,
+            dirty: self.is_dirty(),
+            read_only: self.is_read_only(),
+            can_undo: self.document.can_undo() && !self.loading,
+            can_redo: self.document.can_redo() && !self.loading,
+            scene,
+            active_contexts,
+            commands,
+            qat_command_ids: crate::qat::commands(),
+            status_texts: self.status_texts().into_iter().map(|s| s.to_string()).collect(),
+            zoom_percent: (self.current_zoom() * 100.0).round() as u32,
+            dark_mode: crate::palette::is_dark(),
+            viewport_width: f32::from(window.viewport_size().width),
+            version: env!("IBIS_VERSION").to_string(),
+            update_available: None,
+        }
+    }
+
+    /// Builds type-erased [`ibis_office_fluent::ribbon::ChromeCallbacks`] backed by `WeakEntity<BaseEditor>`.
+    pub fn build_fluent_callbacks(&self, cx: &Context<Self>) -> ibis_office_fluent::ribbon::ChromeCallbacks {
+        use std::rc::Rc;
+        use ibis_office_fluent::ribbon::{BackstageSection, ChromeCallbacks, WindowControl};
+
+        let weak = cx.entity().downgrade();
+
+        let on_command = {
+            let weak = weak.clone();
+            Rc::new(move |cmd_id: &str, window: &mut Window, cx: &mut App| {
+                let id = cmd_id.to_string();
+                let _ = weak.update(cx, |this, cx| {
+                    this.run_fluent_command(&id, window, cx);
+                });
+            })
+        };
+
+        let on_tell_me = {
+            let weak = weak.clone();
+            Rc::new(move |window: &mut Window, cx: &mut App| {
+                let _ = weak.update(cx, |this, cx| {
+                    this.open_toolbar_menu_search(window, cx);
+                });
+            })
+        };
+
+        let on_select_tab = {
+            let weak = weak.clone();
+            Rc::new(move |tab_id: &str, _window: &mut Window, cx: &mut App| {
+                let tab = tab_id.to_string();
+                let _ = weak.update(cx, |this, cx| {
+                    this.fluent.active_tab = tab;
+                    if this.fluent.ribbon_collapsed {
+                        this.fluent.ribbon_collapsed = false;
+                        this.chrome_compact = false;
+                    }
+                    cx.notify();
+                });
+            })
+        };
+
+        let on_toggle_backstage = {
+            let weak = weak.clone();
+            Rc::new(move |open: bool, _window: &mut Window, cx: &mut App| {
+                let _ = weak.update(cx, |this, cx| {
+                    this.fluent.backstage_open = open;
+                    cx.notify();
+                });
+            })
+        };
+
+        let on_select_backstage_section = {
+            let weak = weak.clone();
+            Rc::new(move |section: BackstageSection, _window: &mut Window, cx: &mut App| {
+                let _ = weak.update(cx, |this, cx| {
+                    this.fluent.backstage_section = section;
+                    cx.notify();
+                });
+            })
+        };
+
+        let on_toggle_simplified = {
+            let weak = weak.clone();
+            Rc::new(move |_window: &mut Window, cx: &mut App| {
+                let _ = weak.update(cx, |this, cx| {
+                    this.fluent.toggle_simplified_ribbon();
+                    this.chrome_compact = this.fluent.ribbon_collapsed;
+                    cx.notify();
+                });
+            })
+        };
+
+        let on_toggle_collapsed = {
+            let weak = weak.clone();
+            Rc::new(move |_window: &mut Window, cx: &mut App| {
+                let _ = weak.update(cx, |this, cx| {
+                    this.fluent.toggle_ribbon_collapsed();
+                    this.chrome_compact = this.fluent.ribbon_collapsed;
+                    cx.notify();
+                });
+            })
+        };
+
+        let on_zoom_step = {
+            let weak = weak.clone();
+            Rc::new(move |zoom_in: bool, window: &mut Window, cx: &mut App| {
+                let _ = weak.update(cx, |this, cx| {
+                    this.step_zoom(zoom_in, window, cx);
+                });
+            })
+        };
+
+        let on_zoom_reset = {
+            let weak = weak.clone();
+            Rc::new(move |window: &mut Window, cx: &mut App| {
+                let _ = weak.update(cx, |this, cx| {
+                    this.set_zoom(Some(1.0), window, cx);
+                });
+            })
+        };
+
+        let on_open_about = {
+            let weak = weak.clone();
+            Rc::new(move |_window: &mut Window, cx: &mut App| {
+                let _ = weak.update(cx, |this, cx| {
+                    this.fluent.backstage_open = false;
+                    this.show_about(cx);
+                });
+            })
+        };
+
+        let on_window_control = {
+            let weak = weak.clone();
+            Rc::new(move |control: WindowControl, window: &mut Window, cx: &mut App| match control {
+                WindowControl::Minimize => window.minimize_window(),
+                WindowControl::MaximizeOrRestore => window.zoom_window(),
+                WindowControl::Close => {
+                    let _ = weak.update(cx, |this, cx| {
+                        this.close_file(&crate::actions::CloseFile, window, cx);
+                    });
+                }
+            })
+        };
+
+        ChromeCallbacks {
+            on_command,
+            on_tell_me,
+            on_select_tab,
+            on_toggle_backstage,
+            on_select_backstage_section,
+            on_toggle_simplified,
+            on_toggle_collapsed,
+            on_zoom_step,
+            on_zoom_reset,
+            on_open_about,
+            on_window_control,
+        }
+    }
+}
+
 /// Scrolling of a trackpad that turns one page, in pixels.
 const WHEEL_PAGE: f32 = 80.0;
 /// In the browser, a pixel scroll that follows this long a pause starts a new
@@ -379,6 +746,8 @@ pub struct BaseEditor {
     /// Where the title row's Draw button was drawn (the menu hangs from it: `dropdown_list::below_button`).
     /// The keys of the menu bar (Alt, F10): Windows and Linux.
     pub bar_keys: crate::bar_keys::BarKeys,
+    #[cfg(feature = "fluent-ui")]
+    pub fluent: ibis_office_fluent::FluentState,
     pub(crate) draw_button_bounds: std::rc::Rc<std::cell::Cell<Option<Bounds<Pixels>>>>,
     pub zoom_trigger_bounds: std::rc::Rc<std::cell::Cell<Option<Bounds<Pixels>>>>,
     _zoom_subscription: Subscription,
@@ -875,6 +1244,8 @@ impl BaseEditor {
             logo_bounds: Default::default(),
             draw_button_bounds: Default::default(),
             bar_keys: Default::default(),
+            #[cfg(feature = "fluent-ui")]
+            fluent: Default::default(),
             _zoom_subscription: zoom_subscription,
             zoom_menu_open: false,
             zoom_input,
@@ -4023,6 +4394,10 @@ impl Render for BaseEditor {
         let raster_overlay = self.html_raster_overlay(window, cx);
         #[cfg(not(target_family = "wasm"))]
         let raster_overlay = Vec::<AnyElement>::new();
+        #[cfg(feature = "fluent-ui")]
+        if self.has_document && crate::palette::set_app_kind(self.kind()) {
+            crate::palette::apply_theme(Some(window), cx);
+        }
         let theme = cx.theme();
         v_flex()
             .id("slide-editor").relative()
@@ -4031,9 +4406,32 @@ impl Render for BaseEditor {
             .child(gpui_kit::component::popup_guard::begin())
             .child(gpui_kit::component::popup_guard::catcher())
             // A window with no file open (the start window) has the keys of `start_menu.rs` besides the editor's.
-            .key_context(if self.has_document { CONTEXT } else { crate::start_menu::START_WINDOW_CONTEXTS })
+            .key_context({
+                #[cfg(feature = "fluent-ui")]
+                {
+                    if self.has_document {
+                        match self.kind() {
+                            ibis_formats::Kind::Document => "BaseEditor FluentWord",
+                            ibis_formats::Kind::Workbook => "BaseEditor FluentExcel",
+                            ibis_formats::Kind::Presentation => "BaseEditor FluentPowerPoint",
+                            ibis_formats::Kind::Pdf | ibis_formats::Kind::Diagram => CONTEXT,
+                        }
+                    } else {
+                        crate::start_menu::START_WINDOW_CONTEXTS
+                    }
+                }
+                #[cfg(not(feature = "fluent-ui"))]
+                {
+                    if self.has_document { CONTEXT } else { crate::start_menu::START_WINDOW_CONTEXTS }
+                }
+            })
             // A press that closes a popup only closes it (`popup_guard`): the root asks first, `popup_guard::catcher` decides.
             .capture_any_mouse_down(cx.listener(|this, event: &MouseDownEvent, window, cx| {
+                #[cfg(feature = "fluent-ui")]
+                if this.fluent.keytips.is_active() {
+                    this.fluent.keytips.cancel();
+                    cx.notify();
+                }
                 // The press that closed a menu is swallowed now, so a stale mark must not turn the next press on the bar into a close.
                 this.menu_dismissed_at=None;
                 // K0140: a press anywhere moves the focus: what the input method is composing goes in first (the one place for the pointer, `commit_composition`).
@@ -4048,12 +4446,29 @@ impl Render for BaseEditor {
                 if let Some(drag)=this.dialog.drag.take() { this.finish_dialog_drag(drag); cx.notify(); }
                 if !this.dialog_allows_pointer(event.position, window) { cx.stop_propagation(); }
             }))
+            .map(|d| {
+                #[cfg(feature = "fluent-ui")]
+                let d = d.capture_key_down(cx.listener(Self::fluent_key_down));
+                d
+            })
             .capture_key_down(cx.listener(Self::dialog_key))
             .capture_key_down(cx.listener(|e,event:&KeyDownEvent,w,cx|{if with_format!(e, formula_edit_key(e, event, w, cx)){w.prevent_default();cx.stop_propagation();}}))
             .map(|d| self.guard_panel_actions(d, cx))
             .on_modifiers_changed(cx.listener(|this, e: &ModifiersChangedEvent, _, cx| with_format!(this, modifiers_changed(this, e, cx))))
             // Alt held: the access letters of the bar's menus are underlined (Windows and Linux).
-            .on_modifiers_changed(cx.listener(|this, e: &ModifiersChangedEvent, window, cx| this.bar_alt_changed(e.modifiers.alt, window, cx)))
+            .on_modifiers_changed(cx.listener(|this, e: &ModifiersChangedEvent, window, cx| {
+                #[cfg(feature = "fluent-ui")]
+                {
+                    let app = this.fluent_app_kind();
+                    this.fluent.keytips.set_app(app);
+                    if this.fluent.keytips.on_alt_changed(e.modifiers.alt) {
+                        cx.notify();
+                    }
+                    let _ = window;
+                }
+                #[cfg(not(feature = "fluent-ui"))]
+                this.bar_alt_changed(e.modifiers.alt, window, cx);
+            }))
             // Documents dropped from the Finder on the window are opened (pictures dropped on a slide are put on it).
             .on_drop(cx.listener(|this, paths: &ExternalPaths, window, cx| {
                 #[cfg(not(target_family = "wasm"))]
@@ -4151,6 +4566,52 @@ impl Render for BaseEditor {
             })
             .on_action(cx.listener(|_, _: &crate::actions::ArrangeAllWindows, window, cx| BaseEditor::arrange_all_windows(Some(window), cx)))
             .on_action(cx.listener(|_, _: &crate::actions::CascadeWindows, window, cx| BaseEditor::cascade_windows(Some(window), cx)))
+            .map(|d| {
+                #[cfg(feature = "fluent-ui")]
+                let d = d
+                    .on_action(cx.listener(|this, _: &fluent_actions::TellMeSearch, window, cx| {
+                        if this.has_document && !this.show_running() {
+                            this.open_toolbar_menu_search(window, cx);
+                        }
+                    }))
+                    .on_action(cx.listener(|this, _: &fluent_actions::WordFontDialog, window, cx| {
+                        this.run_fluent_command("docx.font.custom", window, cx);
+                    }))
+                    .on_action(cx.listener(|this, _: &fluent_actions::WordGoTo, window, cx| {
+                        this.run_fluent_command("edit.go-to", window, cx);
+                    }))
+                    .on_action(cx.listener(|this, _: &fluent_actions::WordIndent, window, cx| {
+                        this.run_fluent_command("indent-more", window, cx);
+                    }))
+                    .on_action(cx.listener(|this, _: &fluent_actions::WordChangeCase, window, cx| {
+                        this.run_fluent_command("docx.case.toggle", window, cx);
+                    }))
+                    .on_action(cx.listener(|this, _: &fluent_actions::ExcelAutoSum, window, cx| {
+                        this.run_fluent_command("xlsx.autosum", window, cx);
+                    }))
+                    .on_action(cx.listener(|this, _: &fluent_actions::ExcelNumberFormat1, window, cx| {
+                        this.run_fluent_command("xlsx.number-format.number", window, cx);
+                    }))
+                    .on_action(cx.listener(|this, _: &fluent_actions::ExcelNumberFormat2, window, cx| {
+                        this.run_fluent_command("xlsx.number-format.time", window, cx);
+                    }))
+                    .on_action(cx.listener(|this, _: &fluent_actions::ExcelNumberFormat3, window, cx| {
+                        this.run_fluent_command("xlsx.number-format.date", window, cx);
+                    }))
+                    .on_action(cx.listener(|this, _: &fluent_actions::ExcelNumberFormat4, window, cx| {
+                        this.run_fluent_command("xlsx.number-format.currency", window, cx);
+                    }))
+                    .on_action(cx.listener(|this, _: &fluent_actions::ExcelNumberFormat5, window, cx| {
+                        this.run_fluent_command("xlsx.number-format.percent", window, cx);
+                    }))
+                    .on_action(cx.listener(|this, _: &fluent_actions::ExcelNumberFormat6, window, cx| {
+                        this.run_fluent_command("xlsx.number-format.scientific", window, cx);
+                    }))
+                    .on_action(cx.listener(|this, _: &fluent_actions::PptChangeCase, window, cx| {
+                        this.run_fluent_command("pptx.case.toggle", window, cx);
+                    }));
+                d
+            })
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
                 let ks = &event.keystroke;
                 // The AIアシスタント's key (#229; the row of the Window menu's サイドバー shows it).
@@ -4315,6 +4776,50 @@ impl BaseEditor {
         if self.grid_only {
             return d.child(div().relative().flex().flex_col().flex_1().min_w_0().min_h_0().child(body).child(crate::input::input_region(cx)));
         }
+        #[cfg(feature = "fluent-ui")]
+        {
+            let fluent_snapshot = self.build_fluent_snapshot(window);
+            let fluent_callbacks = self.build_fluent_callbacks(cx);
+            let show_top_chrome = !compact && !focus && show_title_row && !at_bottom;
+            let show_status = !focus && (bottom_bars || !at_bottom);
+            let show_backstage = self.fluent.backstage_open;
+
+            d.when(show_top_chrome, |d| {
+                d.child(ibis_office_fluent::ribbon::render_top_chrome(
+                    &fluent_snapshot,
+                    &self.fluent,
+                    &fluent_callbacks,
+                ))
+            })
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .flex_1()
+                    .min_h_0()
+                    // Text input goes to the format (shell/input.rs).
+                    .child(div().relative().flex().flex_col().flex_1().min_w_0().min_h_0().child(body).child(crate::input::input_region(cx)))
+                    .children(sidebar),
+            )
+            .when(show_status, |d| {
+                d.child(ibis_office_fluent::ribbon::render_status_bar(
+                    &fluent_snapshot,
+                    &fluent_callbacks,
+                ))
+            })
+            .when(at_bottom && bottom_bars && !focus && show_menu_bar, |d| d.child(self.render_menu_bar(window, cx)))
+            .when(at_bottom && bottom_bars && !focus && show_toolbar, |d| d.child(self.render_toolbar(window, cx)))
+            .children(bottom_row)
+            .when(keyboard_bar, |d| d.when(keyboard_toolbar_drawn, |d| d.child(self.render_keyboard_toolbar(window, cx))).child(div().w_full().h(px(keyboard_height)).flex_none()))
+            .when(show_backstage, |d| {
+                d.child(ibis_office_fluent::ribbon::render_backstage_overlay(
+                    &fluent_snapshot,
+                    &self.fluent,
+                    &fluent_callbacks,
+                ))
+            })
+        }
+        #[cfg(not(feature = "fluent-ui"))]
         d.when(!compact && !focus && show_title_row, |d| d.child(self.render_title_row(window, cx)))
             .when(!at_bottom && !compact && !focus && show_menu_bar, |d| d.child(self.render_menu_bar(window, cx)))
             .when(!at_bottom && !focus && show_toolbar, |d| d.child(self.render_toolbar(window, cx)))
@@ -4992,6 +5497,8 @@ impl BaseEditor {
                 html_rasters: _,
                 ai_panel: _,
                 ai_chat: _,
+                #[cfg(feature = "fluent-ui")]
+                fluent: _,
         } = editor;
         let crate::shape_state::ShapeEditState {
                 selection: shape_selection,

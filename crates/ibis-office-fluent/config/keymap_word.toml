@@ -1,0 +1,112 @@
+# Microsoft Word (Windows) shortcut profile for ibis-office_fluent.
+# Dedicated context: FluentWord (never placed in BaseEditor or global context).
+
+app = "word"
+context = "FluentWord"
+
+# Shared MS Office shortcuts
+[[bindings]]
+keystroke = "F12"
+command_id = "file.save-as"
+description = "Save As"
+
+[[bindings]]
+keystroke = "Ctrl+F1"
+command_id = "view.menus"
+description = "Collapse or expand the Ribbon"
+
+[[bindings]]
+keystroke = "Alt+Q"
+command_id = "help.search"
+description = "Tell Me search"
+
+# Word-specific MS Office Windows shortcuts
+[[bindings]]
+keystroke = "Ctrl+D"
+command_id = "docx.font.custom"
+description = "Open the Font dialog"
+
+[[bindings]]
+keystroke = "Ctrl+H"
+command_id = "edit.find-replace"
+description = "Find and Replace"
+
+[[bindings]]
+keystroke = "Ctrl+G"
+command_id = "edit.go-to"
+description = "Go To page, section, line, or bookmark"
+
+[[bindings]]
+keystroke = "F5"
+command_id = "edit.go-to"
+description = "Go To dialog"
+
+[[bindings]]
+keystroke = "Ctrl+Shift+V"
+command_id = "edit.paste-plain"
+description = "Paste Plain Text (Word 365 default)"
+
+[[bindings]]
+keystroke = "Ctrl+Alt+V"
+command_id = "edit.paste-format"
+description = "Paste Format"
+
+[[bindings]]
+keystroke = "Ctrl+Alt+1"
+command_id = "docx.heading-1"
+description = "Apply Heading 1 style"
+
+[[bindings]]
+keystroke = "Ctrl+Alt+2"
+command_id = "docx.heading-2"
+description = "Apply Heading 2 style"
+
+[[bindings]]
+keystroke = "Ctrl+Alt+3"
+command_id = "docx.heading-3"
+description = "Apply Heading 3 style"
+
+[[bindings]]
+keystroke = "Ctrl+Shift+N"
+command_id = "docx.normal-style"
+description = "Apply Normal style"
+
+[[bindings]]
+keystroke = "Ctrl+M"
+command_id = "indent-more"
+description = "Indent paragraph"
+
+[[bindings]]
+keystroke = "Shift+F3"
+command_id = "docx.case.toggle"
+description = "Change Case (cycle Upper/Lower/Title)"
+
+[[bindings]]
+keystroke = "Ctrl+B"
+command_id = "bold"
+description = "Bold"
+
+[[bindings]]
+keystroke = "Ctrl+I"
+command_id = "italic"
+description = "Italic"
+
+[[bindings]]
+keystroke = "Ctrl+U"
+command_id = "underline"
+description = "Underline"
+
+[[bindings]]
+keystroke = "Ctrl+K"
+command_id = "insert.link"
+description = "Insert Hyperlink"
+
+[[bindings]]
+keystroke = "Ctrl+Alt+M"
+command_id = "insert.comment"
+description = "Insert Comment"
+
+[[bindings]]
+keystroke = "F9"
+command_id = "docx.update-fields"
+description = "Update selected fields"

@@ -4433,6 +4433,7 @@ dependencies = [
  "ibis-office-app",
  "ibis-office-base",
  "ibis-office-docx",
+ "ibis-office-fluent",
  "ibis-office-macros",
  "ibis-office-pdf",
  "ibis-office-pptx",
@@ -4497,6 +4498,16 @@ dependencies = [
  "image",
  "log",
  "wasm-bindgen-futures",
+]
+
+[[package]]
+name = "ibis-office-fluent"
+version = "0.8.0"
+dependencies = [
+ "gpui-kit",
+ "serde",
+ "serde_json",
+ "toml 0.8.23",
 ]
 
 [[package]]
@@ -4613,6 +4624,7 @@ dependencies = [
  "ibis-odf",
  "ibis-ofd",
  "ibis-office-base",
+ "ibis-office-fluent",
  "ibis-office-render",
  "ibis-office-shellext",
  "ibis-office-updater",
