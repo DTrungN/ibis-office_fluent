@@ -282,12 +282,24 @@ function renderGalleryStrip(ctrl, badge) {
     tiles = [
       { sample: "AaBbCc", sub: "Normal", bold: false, bg: null, fg: "var(--text-primary)" },
       { sample: "AaBbCc", sub: "Heading 1", bold: true, bg: null, fg: "var(--accent)" },
-      { sample: "AaBbCc", sub: "Heading 2", bold: true, bg: null, fg: "#2F5496" },
+      {
+        sample: "AaBbCc",
+        sub: "Heading 2",
+        bold: true,
+        bg: null,
+        fg: state.dark ? "#62ABF5" : "#2F5496",
+      },
       { sample: "AaBbCc", sub: "Title", bold: true, bg: null, fg: "var(--text-primary)" },
     ];
   } else if (state.app === "powerpoint") {
     tiles = [
-      { sample: "Title", sub: "Title Slide", bold: true, bg: null, fg: "var(--accent)" },
+      {
+        sample: "Title",
+        sub: "Title Slide",
+        bold: true,
+        bg: null,
+        fg: state.dark ? "#F47D66" : "var(--accent)",
+      },
       { sample: "Content", sub: "Title & Content", bold: false, bg: null, fg: "var(--text-primary)" },
       { sample: "2 Col", sub: "Two Content", bold: false, bg: null, fg: "var(--text-secondary)" },
     ];
@@ -296,15 +308,17 @@ function renderGalleryStrip(ctrl, badge) {
       { sample: "Normal", bold: false, bg: null, fg: "var(--text-primary)" },
       { sample: "Bad", bold: false, bg: "#FFC7CE", fg: "#9C0006" },
       { sample: "Good", bold: false, bg: "#C6EFCE", fg: "#006100" },
-      { sample: "Neutral", bold: false, bg: "#FFEB9C", fg: "#9C6500" },
     ];
+  }
+
+  if (tiles.some((t) => t.sub)) {
+    wrap.className = "ctrl-gallery has-sub";
   }
 
   for (const t of tiles) {
     const tile = document.createElement("div");
     tile.className = "gallery-tile";
     tile.style.background = t.bg || "var(--surface-card)";
-    if (t.sub) tile.style.justifyContent = "space-between";
 
     const s = document.createElement("div");
     s.className = "gallery-tile-sample";
@@ -315,8 +329,7 @@ function renderGalleryStrip(ctrl, badge) {
     tile.appendChild(s);
     if (t.sub) {
       const subEl = document.createElement("div");
-      subEl.style.fontSize = "9px";
-      subEl.style.color = "var(--text-secondary)";
+      subEl.className = "gallery-tile-sub";
       subEl.textContent = t.sub;
       tile.appendChild(subEl);
     }

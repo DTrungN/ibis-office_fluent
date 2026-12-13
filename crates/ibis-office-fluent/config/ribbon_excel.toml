@@ -54,7 +54,7 @@ kind = "combo_box"
 label = "Font"
 keytip = "FF"
 row = 1
-width = 118
+width = 104
 display_text = "Aptos Narrow"
 
 [[tabs.groups.controls]]
@@ -63,7 +63,7 @@ kind = "combo_box"
 label = "Font Size"
 keytip = "FS"
 row = 1
-width = 48
+width = 40
 display_text = "11"
 
 [[tabs.groups.controls]]
@@ -195,6 +195,29 @@ kind = "separator"
 row = 1
 
 [[tabs.groups.controls]]
+command_id = "indent-less"
+kind = "small_button"
+label = "Decrease Indent"
+icon = "format_indent_decrease"
+keytip = "5"
+row = 1
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "indent-more"
+kind = "small_button"
+label = "Increase Indent"
+icon = "format_indent_increase"
+keytip = "6"
+row = 1
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "sep.align.2"
+kind = "separator"
+row = 1
+
+[[tabs.groups.controls]]
 command_id = "wrap"
 kind = "small_button"
 label = "Wrap Text"
@@ -231,29 +254,6 @@ row = 2
 show_label = false
 
 [[tabs.groups.controls]]
-command_id = "sep.align.2"
-kind = "separator"
-row = 2
-
-[[tabs.groups.controls]]
-command_id = "indent-less"
-kind = "small_button"
-label = "Decrease Indent"
-icon = "format_indent_decrease"
-keytip = "5"
-row = 2
-show_label = false
-
-[[tabs.groups.controls]]
-command_id = "indent-more"
-kind = "small_button"
-label = "Increase Indent"
-icon = "format_indent_increase"
-keytip = "6"
-row = 2
-show_label = false
-
-[[tabs.groups.controls]]
 command_id = "sep.align.3"
 kind = "separator"
 row = 2
@@ -278,7 +278,7 @@ kind = "combo_box"
 label = "Number Format"
 keytip = "N"
 row = 1
-width = 126
+width = 102
 display_text = "General"
 
 [[tabs.groups.controls]]
@@ -362,24 +362,12 @@ label = "Cells"
 
 [[tabs.groups.controls]]
 command_id = "xlsx.insert-row-above"
-kind = "large_button"
+kind = "small_button"
 label = "Insert"
 icon = "table"
 keytip = "I"
-
-[[tabs.groups.controls]]
-command_id = "xlsx.delete-row"
-kind = "large_button"
-label = "Delete"
-icon = "close"
-keytip = "D"
-
-[[tabs.groups.controls]]
-command_id = "xlsx.format-cells"
-kind = "large_button"
-label = "Format"
-icon = "settings"
-keytip = "O"
+row = 1
+show_label = true
 
 [[tabs.groups.controls]]
 command_id = "xlsx.insert-column-left"
@@ -391,12 +379,30 @@ row = 1
 show_label = true
 
 [[tabs.groups.controls]]
+command_id = "xlsx.delete-row"
+kind = "small_button"
+label = "Delete"
+icon = "close"
+keytip = "D"
+row = 2
+show_label = true
+
+[[tabs.groups.controls]]
 command_id = "xlsx.delete-column"
 kind = "small_button"
 label = "Delete Col"
 icon = "close"
 keytip = "DC"
 row = 2
+show_label = true
+
+[[tabs.groups.controls]]
+command_id = "xlsx.format-cells"
+kind = "small_button"
+label = "Format"
+icon = "settings"
+keytip = "O"
+row = 3
 show_label = true
 
 [[tabs.groups]]

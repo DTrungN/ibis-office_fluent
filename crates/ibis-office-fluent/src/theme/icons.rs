@@ -211,3 +211,15 @@ pub fn resolve(material_name: &str) -> Option<&'static [u8]> {
 pub fn has_fluent_icon(material_name: &str) -> bool {
     resolve(material_name).is_some()
 }
+
+/// Returns the embedded SVG bytes if `material_name` maps to a multi-color/duotone Fluent icon
+/// that should be rasterized in full RGBA (`img()`) rather than a monochrome alpha mask (`svg()`).
+pub fn resolve_multicolor(material_name: &str) -> Option<&'static [u8]> {
+    FLUENT_ICONS
+        .iter()
+        .find(|(mat, fluent_name, _)| {
+            *mat == material_name
+                && (fluent_name.contains("_duotone") || matches!(*mat, "picture_as_pdf" | "style"))
+        })
+        .map(|(_, _, bytes)| *bytes)
+}

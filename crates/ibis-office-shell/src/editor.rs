@@ -68,6 +68,55 @@ pub mod fluent_actions {
 }
 
 #[cfg(feature = "fluent-ui")]
+fn resolve_fluent_command_candidates(command_id: &str) -> Vec<&str> {
+    match command_id {
+        "xlsx.cell-styles.gallery" => vec!["xlsx.cell-styles"],
+        "xlsx.conditional-formatting" => vec!["xlsx.conditional-menu", "xlsx.conditional"],
+        "docx.styles.gallery" => vec!["style"],
+        "pptx.slide-layouts.gallery" => vec!["pptx.new-slide-layout"],
+        "pptx.slideshow.from-start" => vec!["slideshow.from-start"],
+        "pptx.slideshow.from-current" => vec!["slideshow.from-current"],
+        "pptx.transitions" => vec!["pptx.transition"],
+        "pptx.view.notes" => vec!["pptx.notes"],
+        "align-justify" => vec!["align-justify", "align.justify"],
+        other => vec![other],
+    }
+}
+
+#[cfg(feature = "fluent-ui")]
+fn flatten_fluent_menu_entries(entries: &[crate::chrome::MenuEntry]) -> Vec<crate::chrome::MenuItem> {
+    let mut out = Vec::new();
+    for entry in entries {
+        match entry {
+            crate::chrome::MenuEntry::Item(item) => out.push(item.clone()),
+            crate::chrome::MenuEntry::Submenu(sub) => {
+                out.extend(flatten_fluent_menu_entries(&sub.items));
+            }
+            crate::chrome::MenuEntry::Palette(palette) => {
+                if let Some(none) = &palette.none {
+                    out.push(none.clone());
+                }
+                for swatch in palette.theme.iter().flatten().chain(palette.standard.iter()) {
+                    let mut item = swatch.item.clone();
+                    if item.swatch.is_none() {
+                        item.swatch = Some(swatch.rgb);
+                    }
+                    out.push(item);
+                }
+                if let Some(more) = &palette.more {
+                    out.push(more.clone());
+                }
+            }
+            crate::chrome::MenuEntry::Tiles(tiles) => {
+                out.extend(tiles.iter().cloned());
+            }
+            crate::chrome::MenuEntry::Separator => {}
+        }
+    }
+    out
+}
+
+#[cfg(feature = "fluent-ui")]
 impl BaseEditor {
     /// Maps the currently open document kind to [`ibis_office_fluent::contract::AppKind`].
     pub fn fluent_app_kind(&self) -> ibis_office_fluent::contract::AppKind {
@@ -140,27 +189,73 @@ impl BaseEditor {
             return false;
         }
 
-        let (_, registry) = self.menu_bar_menus_and_registry();
-        if let Some(crate::chrome::MenuEntry::Item(item)) = registry.entry(command_id)
-            && item.enabled()
-            && let Some(handler) = item.handler.clone()
-        {
-            handler(self, window, cx);
-            return true;
+        let candidates = resolve_fluent_command_candidates(command_id);
+        let (menus, registry) = self.menu_bar_menus_and_registry();
+        for &candidate in &candidates {
+            if let Some(entry) = menus
+                .find_entry(candidate)
+                .or_else(|| registry.entry(candidate).cloned())
+            {
+                match entry {
+                    crate::chrome::MenuEntry::Item(item) => {
+                        if item.enabled()
+                            && let Some(handler) = item.handler.clone()
+                        {
+                            handler(self, window, cx);
+                            return true;
+                        }
+                    }
+                    crate::chrome::MenuEntry::Submenu(sub) => {
+                        if self.toolbar_search_open == Some(sub.id) {
+                            self.toolbar_search_open = None;
+                            self.toolbar_dropdown_instance = None;
+                            self.toolbar_search_popup_items = None;
+                            cx.notify();
+                            return true;
+                        }
+                        let items = flatten_fluent_menu_entries(&sub.items);
+                        if !items.is_empty() {
+                            self.toolbar_dropdown_instance = Some((sub.id, 0));
+                            self.open_searchable_list(
+                                sub.id,
+                                items,
+                                crate::chrome::dropdown::ListSpec::default(),
+                                window,
+                                cx,
+                            );
+                            return true;
+                        }
+                    }
+                    _ => {}
+                }
+            }
         }
 
-        for item in self.toolbar_items_default() {
+        let toolbar_items = self.toolbar_items_default();
+        for item in &toolbar_items {
             match item {
-                crate::chrome::ToolItem::Button(btn) if btn.id == command_id => {
+                crate::chrome::ToolItem::Button(btn) if candidates.contains(&btn.id) => {
                     if btn.disabled {
                         return false;
                     }
-                    if let Some(handler) = btn.handler.or(btn.quick) {
+                    let prefer_menu = matches!(
+                        btn.id,
+                        "fill" | "text-color" | "highlight" | "borders" | "border-color"
+                    ) && btn.menu.is_some();
+                    if !prefer_menu && let Some(handler) = btn.handler.clone().or_else(|| btn.quick.clone()) {
                         handler(self, window, cx);
                         return true;
                     }
-                    if let Some(entries) = btn.menu {
-                        let items = crate::chrome::flatten_menu_entries(&entries);
+                    if let Some(entries) = &btn.menu {
+                        if self.toolbar_search_open == Some(btn.id) {
+                            self.toolbar_search_open = None;
+                            self.toolbar_dropdown_instance = None;
+                            self.toolbar_search_popup_items = None;
+                            cx.notify();
+                            return true;
+                        }
+                        let items = flatten_fluent_menu_entries(entries);
+                        self.toolbar_dropdown_instance = Some((btn.id, 0));
                         self.open_searchable_list(
                             btn.id,
                             items,
@@ -177,11 +272,28 @@ impl BaseEditor {
                     menu,
                     disabled,
                     ..
-                } if item_id == command_id => {
-                    if disabled {
+                } if candidates.contains(&item_id) => {
+                    if *disabled {
                         return false;
                     }
-                    let items = crate::chrome::flatten_menu_entries(&menu);
+                    if self.toolbar_search_open == Some(item_id) {
+                        self.toolbar_search_open = None;
+                        self.toolbar_dropdown_instance = None;
+                        self.toolbar_search_popup_items = None;
+                        cx.notify();
+                        return true;
+                    }
+                    let mut items = flatten_fluent_menu_entries(menu);
+                    if *item_id == "font" {
+                        for entry in &mut items {
+                            if !entry.id.starts_with("font.section.") {
+                                entry.dropdown_content = Some(
+                                    crate::chrome::dropdown::ItemContent::Font(entry.label.clone()),
+                                );
+                            }
+                        }
+                    }
+                    self.toolbar_dropdown_instance = Some((item_id, 0));
                     self.open_searchable_list(
                         item_id,
                         items,
@@ -210,9 +322,62 @@ impl BaseEditor {
                 _ => {}
             }
         }
+        for item in toolbar_items {
+            if let crate::chrome::ToolItem::Button(btn) = item
+                && let Some(entries) = btn.menu
+            {
+                for entry in flatten_fluent_menu_entries(&entries) {
+                    if candidates.contains(&entry.id)
+                        && entry.enabled()
+                        && let Some(handler) = entry.handler
+                    {
+                        handler(self, window, cx);
+                        return true;
+                    }
+                }
+            }
+        }
         if command_id == "font-size" {
-            self.font_size_menu_open = !self.font_size_menu_open;
-            cx.notify();
+            if self.toolbar_search_open == Some("font-size") {
+                self.toolbar_search_open = None;
+                self.toolbar_dropdown_instance = None;
+                self.toolbar_search_popup_items = None;
+                self.font_size_menu_open = false;
+                cx.notify();
+                return true;
+            }
+            let current_clean = self
+                .toolbar_items_default()
+                .into_iter()
+                .find_map(|it| match it {
+                    crate::chrome::ToolItem::FontSize { value: Some(v), .. } => {
+                        Some(v.trim_end_matches('+').to_string())
+                    }
+                    _ => None,
+                })
+                .unwrap_or_default();
+            let items: Vec<crate::chrome::MenuItem> = crate::chrome::FONT_SIZE_CANDIDATES
+                .iter()
+                .copied()
+                .map(|pt| {
+                    let label = crate::chrome::font_size_candidate_label(pt);
+                    let checked = current_clean == label;
+                    crate::chrome::MenuItem::new("fluent.font-size.item", label)
+                        .checked(checked)
+                        .on(move |this, window, cx| this.set_toolbar_font_size(pt, window, cx))
+                })
+                .collect();
+            self.toolbar_dropdown_instance = Some(("font-size", 0));
+            self.open_searchable_list(
+                "font-size",
+                items,
+                crate::chrome::dropdown::ListSpec {
+                    always_search: false,
+                    rows: Some(12),
+                },
+                window,
+                cx,
+            );
             return true;
         }
         false
@@ -237,6 +402,7 @@ impl BaseEditor {
                 cx.notify();
             }
             ibis_office_fluent::keymap::keytips::KeyTipsOutcome::Execute(cmd_id) => {
+                self.fluent.popup_anchor.set(None);
                 self.run_fluent_command(&cmd_id, window, cx);
                 cx.stop_propagation();
                 cx.notify();
@@ -534,7 +700,84 @@ impl BaseEditor {
             on_zoom_reset,
             on_open_about,
             on_window_control,
+            popup_anchor: self.fluent.popup_anchor.clone(),
         }
+    }
+
+    fn render_fluent_popup_overlay(
+        &self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
+        let popup_id = self.toolbar_search_open?;
+        use gpui_kit::component::button::{Button, ButtonVariants as _};
+
+        let viewport = window.viewport_size();
+        let viewport_w = f32::from(viewport.width);
+        let viewport_h = f32::from(viewport.height);
+        let (left_px, top_px) = match self.fluent.popup_anchor.get() {
+            Some(bounds)
+                if f32::from(bounds.size.width) > 0.0 && f32::from(bounds.size.height) > 0.0 =>
+            {
+                let left = f32::from(bounds.origin.x).clamp(8.0, (viewport_w - 260.0).max(8.0));
+                let top = f32::from(bounds.origin.y + bounds.size.height)
+                    .clamp(28.0, (viewport_h - 140.0).max(28.0));
+                (left, top)
+            }
+            _ => {
+                if popup_id == "menu-search" {
+                    (((viewport_w - 360.0) * 0.5).max(16.0), 38.0)
+                } else {
+                    let top = match self.fluent.ribbon_mode() {
+                        ibis_office_fluent::ribbon::layout::RibbonMode::Classic => 168.0,
+                        ibis_office_fluent::ribbon::layout::RibbonMode::Simplified => 118.0,
+                        ibis_office_fluent::ribbon::layout::RibbonMode::Collapsed => 74.0,
+                    };
+                    (180.0_f32.min((viewport_w - 260.0).max(12.0)), top)
+                }
+            }
+        };
+
+        let entries: Vec<crate::chrome::MenuEntry> = if popup_id == "menu-search" {
+            Vec::new()
+        } else {
+            self.toolbar_search_popup_items
+                .as_ref()
+                .filter(|(id, _)| *id == popup_id)
+                .map(|(_, items)| {
+                    items
+                        .iter()
+                        .cloned()
+                        .map(crate::chrome::MenuEntry::Item)
+                        .collect()
+                })
+                .unwrap_or_default()
+        };
+
+        let trigger = Button::new(SharedString::from(format!("fluent-popup-anchor-{popup_id}")))
+            .ghost()
+            .w(px(1.0))
+            .h(px(1.0))
+            .p_0()
+            .opacity(0.0);
+        let dropdown = crate::chrome::Dropdown::with_button(
+            popup_id,
+            trigger,
+            entries,
+            true,
+            0,
+            &cx.entity().downgrade(),
+        );
+
+        Some(
+            div()
+                .id("fluent-popup-overlay-anchor")
+                .absolute()
+                .top(px(top_px))
+                .left(px(left_px))
+                .child(dropdown)
+                .into_any_element(),
+        )
     }
 }
 
@@ -4946,6 +5189,9 @@ impl BaseEditor {
             .when(at_bottom && bottom_bars && !focus && show_toolbar, |d| d.child(self.render_toolbar(window, cx)))
             .children(bottom_row)
             .when(keyboard_bar, |d| d.when(keyboard_toolbar_drawn, |d| d.child(self.render_keyboard_toolbar(window, cx))).child(div().w_full().h(px(keyboard_height)).flex_none()))
+            .when_some(self.render_fluent_popup_overlay(window, cx), |d, popup| {
+                d.child(popup)
+            })
             .when(show_backstage, |d| {
                 d.child(ibis_office_fluent::ribbon::render_backstage_overlay(
                     &fluent_snapshot,

@@ -1,6 +1,8 @@
 //! Phase 3 TDD integration tests for MIT Fluent UI System Icons mapping and SVG integrity.
 
-use ibis_office_fluent::theme::icons::{all_mappings, has_fluent_icon, resolve};
+use ibis_office_fluent::theme::icons::{
+    all_mappings, has_fluent_icon, resolve, resolve_multicolor,
+};
 
 #[test]
 fn all_mapped_fluent_svgs_exist_and_are_valid() {
@@ -122,6 +124,45 @@ fn key_m365_duotone_accent_and_core_office_icons_are_mapped() {
         assert!(
             resolve(name).is_some(),
             "missing core Office toolbar Fluent icon for {name:?}"
+        );
+    }
+}
+
+#[test]
+fn fluent_svgs_avoid_low_contrast_light_only_blue() {
+    for &(material_name, fluent_svg_name) in all_mappings() {
+        let bytes = resolve(material_name).expect("mapped icon must resolve");
+        let svg = std::str::from_utf8(bytes).expect("valid UTF-8");
+        assert!(
+            !svg.to_ascii_uppercase().contains("#185ABD"),
+            "icon {material_name} ({fluent_svg_name}) should not hardcode light-only #185ABD"
+        );
+    }
+}
+
+#[test]
+fn multicolor_duotone_icons_resolve_for_full_rgba_rendering() {
+    for name in [
+        "content_paste",
+        "format_paint",
+        "format_color_fill",
+        "format_color_text",
+        "rule",
+        "bar_chart",
+        "insert_chart",
+        "picture_as_pdf",
+        "style",
+    ] {
+        assert!(
+            resolve_multicolor(name).is_some(),
+            "expected multi-color/duotone icon {name:?} to use full RGBA rendering"
+        );
+    }
+
+    for mono in ["save", "format_bold", "format_align_left"] {
+        assert!(
+            resolve_multicolor(mono).is_none(),
+            "expected monochrome icon {mono:?} to use tinted alpha-mask svg()"
         );
     }
 }

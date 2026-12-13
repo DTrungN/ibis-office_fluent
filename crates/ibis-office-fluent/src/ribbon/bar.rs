@@ -1,7 +1,9 @@
 //! 32px Microsoft 365 Ribbon Tab Strip and 94px Classic / 44px Simplified Floating Ribbon Card
 //! with 3-tier responsive collapse, Live Preview Gallery, Dialog Launchers (`⬊`), and Alt KeyTips badges.
 
+use std::cell::Cell;
 use std::collections::HashMap;
+use std::rc::Rc;
 
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -18,7 +20,7 @@ use crate::ribbon::layout::{
     RIBBON_CARD_RADIUS, RibbonDensity, RibbonMode, SIMPLIFIED_RIBBON_CARD_HEIGHT,
     TAB_ACTIVE_UNDERLINE_HEIGHT, TAB_STRIP_HEIGHT, density_for_width, visible_tabs,
 };
-use crate::ribbon::{ChromeCallbacks, fluent_svg};
+use crate::ribbon::{ChromeCallbacks, fluent_svg, track_bounds};
 use crate::theme::FluentPalette;
 
 fn keytip_badge_el(text: &str) -> AnyElement {
@@ -43,29 +45,140 @@ fn find_command<'a>(
     commands.get(command_id).copied()
 }
 
-fn gallery_preview_tiles(
-    app: AppKind,
-    dark: bool,
-    text_primary: u32,
-) -> Vec<(&'static str, &'static str, bool, u32)> {
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct GalleryPreviewTile {
+    sample: &'static str,
+    name: &'static str,
+    is_bold: bool,
+    bg: u32,
+    sample_fg: u32,
+    label_fg: u32,
+    preserve_bg_on_hover: bool,
+    command_id: Option<&'static str>,
+}
+
+fn gallery_preview_tiles(app: AppKind, palette: &FluentPalette) -> Vec<GalleryPreviewTile> {
     match app {
-        AppKind::Word => vec![
-            ("AaBbCc", "Normal", false, text_primary),
-            ("AaBbCc", "Heading 1", true, if dark { 0x62ABF5 } else { 0x185ABD }),
-            ("AaBbCc", "Heading 2", true, if dark { 0x7FB8F7 } else { 0x2F5496 }),
-            ("AaBbCc", "Title", true, text_primary),
-        ],
+        AppKind::Word => {
+            let heading2_fg = if palette.dark {
+                palette.accent_hover
+            } else {
+                0x2F5496
+            };
+            vec![
+                GalleryPreviewTile {
+                    sample: "AaBbCc",
+                    name: "Normal",
+                    is_bold: false,
+                    bg: palette.card,
+                    sample_fg: palette.text_primary,
+                    label_fg: palette.text_secondary,
+                    preserve_bg_on_hover: false,
+                    command_id: None,
+                },
+                GalleryPreviewTile {
+                    sample: "AaBbCc",
+                    name: "Heading 1",
+                    is_bold: true,
+                    bg: palette.card,
+                    sample_fg: palette.accent,
+                    label_fg: palette.text_secondary,
+                    preserve_bg_on_hover: false,
+                    command_id: None,
+                },
+                GalleryPreviewTile {
+                    sample: "AaBbCc",
+                    name: "Heading 2",
+                    is_bold: true,
+                    bg: palette.card,
+                    sample_fg: heading2_fg,
+                    label_fg: palette.text_secondary,
+                    preserve_bg_on_hover: false,
+                    command_id: None,
+                },
+                GalleryPreviewTile {
+                    sample: "AaBbCc",
+                    name: "Title",
+                    is_bold: true,
+                    bg: palette.card,
+                    sample_fg: palette.text_primary,
+                    label_fg: palette.text_secondary,
+                    preserve_bg_on_hover: false,
+                    command_id: None,
+                },
+            ]
+        }
         AppKind::Excel => vec![
-            ("Normal", "Normal", false, 0xFFFFFF),
-            ("Bad", "Bad", false, 0xFFC7CE),
-            ("Good", "Good", false, 0xC6EFCE),
-            ("Accent1", "Accent 1", true, 0x107C41),
+            GalleryPreviewTile {
+                sample: "Normal",
+                name: "Normal",
+                is_bold: false,
+                bg: palette.card,
+                sample_fg: palette.text_primary,
+                label_fg: palette.text_secondary,
+                preserve_bg_on_hover: false,
+                command_id: Some("xlsx.cell-style.normal"),
+            },
+            GalleryPreviewTile {
+                sample: "Bad",
+                name: "Bad",
+                is_bold: false,
+                bg: 0xFFC7CE,
+                sample_fg: 0x9C0006,
+                label_fg: 0x7A0005,
+                preserve_bg_on_hover: true,
+                command_id: Some("xlsx.cell-style.bad"),
+            },
+            GalleryPreviewTile {
+                sample: "Good",
+                name: "Good",
+                is_bold: false,
+                bg: 0xC6EFCE,
+                sample_fg: 0x006100,
+                label_fg: 0x004D00,
+                preserve_bg_on_hover: true,
+                command_id: Some("xlsx.cell-style.good"),
+            },
         ],
-        _ => vec![
-            ("Title", "Title Slide", true, if dark { 0xF06449 } else { 0xC43E1C }),
-            ("Content", "Title & Content", false, text_primary),
-            ("2 Col", "Two Content", false, if dark { 0xC7C7C7 } else { 0x5E5E5E }),
-        ],
+        _ => {
+            let title_fg = if palette.dark {
+                palette.accent_hover
+            } else {
+                palette.accent
+            };
+            vec![
+                GalleryPreviewTile {
+                    sample: "Title",
+                    name: "Title Slide",
+                    is_bold: true,
+                    bg: palette.card,
+                    sample_fg: title_fg,
+                    label_fg: palette.text_secondary,
+                    preserve_bg_on_hover: false,
+                    command_id: None,
+                },
+                GalleryPreviewTile {
+                    sample: "Content",
+                    name: "Title & Content",
+                    is_bold: false,
+                    bg: palette.card,
+                    sample_fg: palette.text_primary,
+                    label_fg: palette.text_secondary,
+                    preserve_bg_on_hover: false,
+                    command_id: None,
+                },
+                GalleryPreviewTile {
+                    sample: "2 Col",
+                    name: "Two Content",
+                    is_bold: false,
+                    bg: palette.card,
+                    sample_fg: palette.text_secondary,
+                    label_fg: palette.text_secondary,
+                    preserve_bg_on_hover: false,
+                    command_id: None,
+                },
+            ]
+        }
     }
 }
 
@@ -77,79 +190,88 @@ fn render_gallery_strip(
     badge: Option<&str>,
 ) -> AnyElement {
     let cmd_id = ctrl.command_id.clone();
-    let on_cmd = callbacks.on_command.clone();
-    let card_bg = rgb(palette.card);
     let hover_bg = rgb(palette.hover);
     let border_col = rgb(palette.border);
-    let tiles = gallery_preview_tiles(app, palette.dark, palette.text_primary);
+    let accent_border = rgb(palette.accent);
+    let tile_width = if app == AppKind::Excel { 48.0 } else { 62.0 };
+    let tiles = gallery_preview_tiles(app, palette);
+    let gallery_bounds = Rc::new(Cell::new(Bounds::default()));
 
     h_flex()
         .id(SharedString::from(format!("fluent-gallery-{}", ctrl.command_id)))
         .relative()
         .h(px(60.0))
-        .pl(px(3.0))
-        .py(px(3.0))
+        .pl(px(4.0))
+        .py(px(4.0))
         .gap(px(3.0))
         .items_center()
         .bg(rgb(palette.toolbar))
         .border_1()
         .border_color(border_col)
-        .rounded(px(palette.radius_control))
-        .cursor_pointer()
-        .on_click(move |_, window, cx| on_cmd(&cmd_id, window, cx))
-        .children(tiles.into_iter().map(|(sample, name, is_bold, accent_hex)| {
-            let preview_text_color = if app == AppKind::Excel && accent_hex == 0x107C41 {
-                rgb(0xFFFFFF)
-            } else if app == AppKind::Excel && accent_hex != 0xFFFFFF {
-                rgb(0x1F1F1F)
-            } else if app == AppKind::Word {
-                rgb(accent_hex)
-            } else {
-                rgb(palette.text_primary)
-            };
-            let tile_bg = if app == AppKind::Excel && accent_hex != 0xFFFFFF {
-                rgb(accent_hex)
-            } else {
-                card_bg
-            };
-            let tile_sub_color = if app == AppKind::Excel && accent_hex == 0x107C41 {
-                rgb(0xEAEAEA)
-            } else if app == AppKind::Excel && accent_hex != 0xFFFFFF {
-                rgb(0x333333)
-            } else {
-                rgb(palette.text_secondary)
-            };
+        .rounded(px(palette.radius_card))
+        .child(track_bounds(gallery_bounds.clone()))
+        .children(tiles.into_iter().enumerate().map(|(idx, tile)| {
+            let on_cmd = callbacks.on_command.clone();
+            let anchor = callbacks.popup_anchor.clone();
+            let bounds_slot = gallery_bounds.clone();
+            let target_cmd = tile
+                .command_id
+                .map(str::to_string)
+                .unwrap_or_else(|| cmd_id.clone());
 
             v_flex()
-                .w(px(56.0))
-                .h(px(52.0))
+                .id(SharedString::from(format!(
+                    "fluent-gallery-tile-{}-{idx}",
+                    ctrl.command_id
+                )))
+                .w(px(tile_width))
+                .h(px(50.0))
                 .px(px(4.0))
                 .py(px(3.0))
                 .items_center()
                 .justify_between()
-                .bg(tile_bg)
+                .bg(rgb(tile.bg))
                 .border_1()
                 .border_color(border_col)
-                .rounded(px(3.0))
-                .hover(move |s| s.bg(hover_bg))
+                .rounded(px(palette.radius_control))
+                .cursor_pointer()
+                .when(tile.preserve_bg_on_hover, |d| {
+                    d.hover(move |s| s.border_color(accent_border))
+                })
+                .when(!tile.preserve_bg_on_hover, |d| {
+                    d.hover(move |s| s.bg(hover_bg).border_color(accent_border))
+                })
+                .on_click(move |_, window, cx| {
+                    anchor.set(Some(bounds_slot.get()));
+                    on_cmd(&target_cmd, window, cx);
+                })
                 .child(
                     div()
                         .text_size(px(12.0))
-                        .when(is_bold, |d| d.font_weight(FontWeight::BOLD))
-                        .text_color(preview_text_color)
+                        .when(tile.is_bold, |d| d.font_weight(FontWeight::BOLD))
+                        .text_color(rgb(tile.sample_fg))
                         .truncate()
-                        .child(sample),
+                        .child(tile.sample),
                 )
                 .child(
                     div()
                         .text_size(px(9.0))
-                        .text_color(tile_sub_color)
+                        .text_color(rgb(tile.label_fg))
                         .truncate()
-                        .child(name),
+                        .child(tile.name),
                 )
         }))
-        .child(
+        .child({
+            let on_cmd = callbacks.on_command.clone();
+            let anchor = callbacks.popup_anchor.clone();
+            let bounds_slot = gallery_bounds;
+            let more_cmd = cmd_id;
+
             v_flex()
+                .id(SharedString::from(format!(
+                    "fluent-gallery-more-{}",
+                    ctrl.command_id
+                )))
                 .w(px(14.0))
                 .h_full()
                 .border_l_1()
@@ -158,10 +280,16 @@ fn render_gallery_strip(
                 .justify_around()
                 .text_size(px(7.0))
                 .text_color(rgb(palette.text_secondary))
+                .cursor_pointer()
+                .hover(move |s| s.bg(hover_bg))
+                .on_click(move |_, window, cx| {
+                    anchor.set(Some(bounds_slot.get()));
+                    on_cmd(&more_cmd, window, cx);
+                })
                 .child("▲")
                 .child("▼")
-                .child("⤓"),
-        )
+                .child("⤓")
+        })
         .when_some(badge, |d, tip| {
             d.child(div().absolute().top(px(2.0)).right(px(2.0)).child(keytip_badge_el(tip)))
         })
@@ -253,6 +381,8 @@ fn render_control(
         let cmd_id = ctrl.command_id.clone();
         let on_cmd = callbacks.on_command.clone();
         let hover_bg = rgb(palette.toolbar);
+        let ctrl_bounds = Rc::new(Cell::new(Bounds::default()));
+        let anchor = callbacks.popup_anchor.clone();
 
         return h_flex()
             .id(SharedString::from(format!("fluent-combo-{}", ctrl.command_id)))
@@ -269,10 +399,15 @@ fn render_control(
             .rounded(px(palette.radius_control))
             .when(!enabled, |d| d.opacity(0.42))
             .when(enabled, |d| {
+                let bounds_slot = ctrl_bounds.clone();
                 d.cursor_pointer()
                     .hover(move |s| s.bg(hover_bg))
-                    .on_click(move |_, window, cx| on_cmd(&cmd_id, window, cx))
+                    .on_click(move |_, window, cx| {
+                        anchor.set(Some(bounds_slot.get()));
+                        on_cmd(&cmd_id, window, cx);
+                    })
             })
+            .child(track_bounds(ctrl_bounds))
             .child(
                 div()
                     .flex_1()
@@ -318,13 +453,16 @@ fn render_control(
         && (ctrl.kind == RibbonControlKind::LargeButton
             || (ctrl.kind == RibbonControlKind::SplitButton && ctrl.command_id == "edit.paste"));
 
+    let ctrl_bounds = Rc::new(Cell::new(Bounds::default()));
+    let anchor = callbacks.popup_anchor.clone();
+
     if is_large {
         v_flex()
             .id(SharedString::from(format!("fluent-ctrl-{}", ctrl.command_id)))
             .relative()
-            .min_w(px(44.0))
+            .min_w(px(40.0))
             .h(px(62.0))
-            .px(px(5.0))
+            .px(px(3.0))
             .py(px(3.0))
             .items_center()
             .justify_center()
@@ -333,10 +471,15 @@ fn render_control(
             .when(checked, |d| d.bg(active_bg))
             .when(!enabled, |d| d.opacity(0.42))
             .when(enabled, |d| {
+                let bounds_slot = ctrl_bounds.clone();
                 d.cursor_pointer()
                     .hover(move |s| s.bg(hover_bg))
-                    .on_click(move |_, window, cx| on_cmd(&cmd_id, window, cx))
+                    .on_click(move |_, window, cx| {
+                        anchor.set(Some(bounds_slot.get()));
+                        on_cmd(&cmd_id, window, cx);
+                    })
             })
+            .child(track_bounds(ctrl_bounds))
             .child(fluent_svg(svg_name, 22.0, icon_color))
             .child(
                 h_flex()
@@ -347,7 +490,7 @@ fn render_control(
                             .text_size(px(11.0))
                             .text_color(text_color)
                             .truncate()
-                            .max_w(px(64.0))
+                            .max_w(px(62.0))
                             .child(label),
                     )
                     .when(has_dropdown, |d| {
@@ -397,17 +540,22 @@ fn render_control(
             .id(SharedString::from(format!("fluent-ctrl-{}", ctrl.command_id)))
             .relative()
             .h(px(compact_row_height))
-            .px(px(if show_label { 5.0 } else { 4.0 }))
+            .px(px(if show_label { 4.0 } else { 3.0 }))
             .items_center()
-            .gap(px(3.0))
+            .gap(px(2.0))
             .rounded(px(palette.radius_control))
             .when(checked, |d| d.bg(active_bg))
             .when(!enabled, |d| d.opacity(0.42))
             .when(enabled, |d| {
+                let bounds_slot = ctrl_bounds.clone();
                 d.cursor_pointer()
                     .hover(move |s| s.bg(hover_bg))
-                    .on_click(move |_, window, cx| on_cmd(&cmd_id, window, cx))
+                    .on_click(move |_, window, cx| {
+                        anchor.set(Some(bounds_slot.get()));
+                        on_cmd(&cmd_id, window, cx);
+                    })
             })
+            .child(track_bounds(ctrl_bounds))
             .child(icon_el)
             .when(show_label, |d| {
                 d.child(
@@ -415,7 +563,7 @@ fn render_control(
                         .text_size(px(11.0))
                         .text_color(text_color)
                         .truncate()
-                        .max_w(px(74.0))
+                        .max_w(px(72.0))
                         .child(label),
                 )
             })
@@ -459,9 +607,12 @@ fn render_group(
             .unwrap_or("style");
         let on_cmd = callbacks.on_command.clone();
         let icon_color: Hsla = rgb(palette.icon).into();
+        let grp_bounds = Rc::new(Cell::new(Bounds::default()));
+        let anchor = callbacks.popup_anchor.clone();
 
         return v_flex()
             .id(SharedString::from(format!("fluent-grp-dd-{}", group.id)))
+            .relative()
             .h(px(CLASSIC_RIBBON_CARD_HEIGHT - 12.0))
             .px(px(8.0))
             .items_center()
@@ -470,11 +621,16 @@ fn render_group(
             .rounded(px(palette.radius_control))
             .cursor_pointer()
             .hover(move |s| s.bg(hover_bg))
-            .on_click(move |_, window, cx| {
-                if !first_cmd.is_empty() {
-                    on_cmd(&first_cmd, window, cx);
+            .on_click({
+                let bounds_slot = grp_bounds.clone();
+                move |_, window, cx| {
+                    if !first_cmd.is_empty() {
+                        anchor.set(Some(bounds_slot.get()));
+                        on_cmd(&first_cmd, window, cx);
+                    }
                 }
             })
+            .child(track_bounds(grp_bounds))
             .child(fluent_svg(first_svg, 20.0, icon_color))
             .child(
                 div()
@@ -547,7 +703,7 @@ fn render_group(
         callbacks,
     };
 
-    let mut controls_row = h_flex().items_center().gap(px(3.0)).flex_1();
+    let mut controls_row = h_flex().items_center().gap(px(2.0)).flex_1();
     for ctrl in primary_controls {
         controls_row = controls_row.child(render_control(ctrl, badge_for(&ctrl.command_id), &ctx));
     }
@@ -600,7 +756,7 @@ fn render_group(
 
     v_flex()
         .h(px(CLASSIC_RIBBON_CARD_HEIGHT - 10.0))
-        .px(px(6.0))
+        .px(px(4.0))
         .justify_between()
         .child(controls_row)
         .child(
@@ -818,10 +974,10 @@ pub fn render_ribbon(
                 .id("fluent-ribbon-card")
                 .w_full()
                 .h(px(CLASSIC_RIBBON_CARD_HEIGHT))
-                .px(px(6.0))
+                .px(px(4.0))
                 .py(px(4.0))
                 .items_center()
-                .gap(px(4.0))
+                .gap(px(2.0))
                 .overflow_hidden()
                 .bg(rgb(palette.card))
                 .border_1()
@@ -916,4 +1072,43 @@ pub fn render_ribbon(
         .child(tab_strip)
         .children(ribbon_card)
         .into_any_element()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{AppKind, FluentPalette, gallery_preview_tiles};
+    use crate::theme::contrast_ratio;
+
+    #[test]
+    fn gallery_preview_tiles_meet_wcag_aa_contrast_in_light_and_dark_modes() {
+        let apps = [
+            AppKind::Word,
+            AppKind::Excel,
+            AppKind::PowerPoint,
+            AppKind::Pdf,
+            AppKind::Diagram,
+            AppKind::Start,
+        ];
+        for app in apps {
+            for dark in [false, true] {
+                let palette = FluentPalette::for_app(app, dark);
+                let tiles = gallery_preview_tiles(app, &palette);
+                assert!(!tiles.is_empty());
+                for tile in tiles {
+                    let sample_ratio = contrast_ratio(tile.sample_fg, tile.bg);
+                    assert!(
+                        sample_ratio >= 4.5,
+                        "{app:?} dark={dark} tile '{}' sample contrast {sample_ratio:.2} < 4.5",
+                        tile.name
+                    );
+                    let label_ratio = contrast_ratio(tile.label_fg, tile.bg);
+                    assert!(
+                        label_ratio >= 4.5,
+                        "{app:?} dark={dark} tile '{}' label contrast {label_ratio:.2} < 4.5",
+                        tile.name
+                    );
+                }
+            }
+        }
+    }
 }

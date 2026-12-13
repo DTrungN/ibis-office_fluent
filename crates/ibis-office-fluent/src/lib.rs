@@ -4,6 +4,11 @@
 //! All new UI, theming, keymap, and updater isolation code lives in this crate
 //! so upstream merges from `ibisjp/ibis-office` remain conflict-free.
 
+use std::cell::Cell;
+use std::rc::Rc;
+
+use gpui_kit::{Bounds, Pixels};
+
 pub mod contract;
 pub mod keymap;
 pub mod ribbon;
@@ -28,6 +33,7 @@ pub struct FluentState {
     pub backstage_section: ribbon::BackstageSection,
     pub ribbon_collapsed: bool,
     pub simplified_ribbon: bool,
+    pub popup_anchor: Rc<Cell<Option<Bounds<Pixels>>>>,
 }
 
 impl Default for FluentState {
@@ -39,6 +45,7 @@ impl Default for FluentState {
             backstage_section: ribbon::BackstageSection::Home,
             ribbon_collapsed: false,
             simplified_ribbon: false,
+            popup_anchor: Rc::new(Cell::new(None)),
         }
     }
 }

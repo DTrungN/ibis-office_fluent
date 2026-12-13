@@ -7,7 +7,10 @@ pub mod layout;
 pub mod status_bar;
 pub mod titlebar;
 
+use std::cell::Cell;
+use std::collections::HashMap;
 use std::rc::Rc;
+use std::sync::{Arc, Mutex, OnceLock};
 
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
@@ -67,14 +70,68 @@ pub struct ChromeCallbacks {
     pub on_zoom_reset: ActionCallback,
     pub on_open_about: ActionCallback,
     pub on_window_control: WindowControlCallback,
+    pub popup_anchor: Rc<Cell<Option<Bounds<Pixels>>>>,
 }
 
-/// Renders an SVG icon through GPUI's `AssetSource` (`icons/material/<name>.svg`),
-/// which `ibis-office-shell` intercepts and resolves to MIT Fluent UI System Icons
-/// with automatic Material Symbols fallback.
-pub(crate) fn fluent_svg(asset_name: &str, size_px: f32, color: Hsla) -> Svg {
+/// Records the painted window bounds of a clickable chrome control into `slot`
+/// so Fluent dropdown popups anchor directly beneath the clicked control.
+pub(crate) fn track_bounds(slot: Rc<Cell<Bounds<Pixels>>>) -> AnyElement {
+    canvas(|_, _, _| (), move |bounds, _, _, _| slot.set(bounds))
+        .absolute()
+        .inset_0()
+        .into_any_element()
+}
+
+fn hsla_to_rgb_hex(color: Hsla) -> u32 {
+    let rgba: Rgba = color.into();
+    (((rgba.r.clamp(0.0, 1.0) * 255.0).round() as u32) << 16)
+        | (((rgba.g.clamp(0.0, 1.0) * 255.0).round() as u32) << 8)
+        | ((rgba.b.clamp(0.0, 1.0) * 255.0).round() as u32)
+}
+
+fn build_multicolor_svg_image(raw_svg: &[u8], color_hex: u32) -> Arc<Image> {
+    let resolved_bytes = match std::str::from_utf8(raw_svg) {
+        Ok(svg_str) if svg_str.contains("currentColor") => {
+            let hex = format!("#{:06X}", color_hex & 0x00FF_FFFF);
+            svg_str.replace("currentColor", &hex).into_bytes()
+        }
+        _ => raw_svg.to_vec(),
+    };
+    Arc::new(Image::from_bytes(ImageFormat::Svg, resolved_bytes))
+}
+
+fn cached_multicolor_svg_image(asset_name: &str, raw_svg: &[u8], color_hex: u32) -> Arc<Image> {
+    static CACHE: OnceLock<Mutex<HashMap<(String, u32), Arc<Image>>>> = OnceLock::new();
+    let cache = CACHE.get_or_init(|| Mutex::new(HashMap::new()));
+    let key = (asset_name.to_string(), color_hex);
+    if let Ok(guard) = cache.lock()
+        && let Some(found) = guard.get(&key)
+    {
+        return found.clone();
+    }
+    let image = build_multicolor_svg_image(raw_svg, color_hex);
+    if let Ok(mut guard) = cache.lock() {
+        guard.insert(key, image.clone());
+    }
+    image
+}
+
+/// Renders an icon through GPUI: multi-color/duotone Fluent icons use full-color RGBA `img()`
+/// rendering (matching the Web UI Studio), while monochrome icons use GPUI's tinted `svg()`.
+pub(crate) fn fluent_svg(asset_name: &str, size_px: f32, color: Hsla) -> AnyElement {
+    if let Some(raw_svg) = crate::theme::icons::resolve_multicolor(asset_name) {
+        let image = cached_multicolor_svg_image(asset_name, raw_svg, hsla_to_rgb_hex(color));
+        return img(image)
+            .size(px(size_px))
+            .object_fit(ObjectFit::Contain)
+            .into_any_element();
+    }
     let path: SharedString = format!("icons/material/{asset_name}.svg").into();
-    svg().path(path).size(px(size_px)).text_color(color)
+    svg()
+        .path(path)
+        .size(px(size_px))
+        .text_color(color)
+        .into_any_element()
 }
 
 /// Renders the complete Microsoft 365 Windows 11 top chrome:

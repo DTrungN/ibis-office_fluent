@@ -1,13 +1,16 @@
 //! 40px Microsoft 365 Windows 11 Titlebar with App Badge, Quick Access Toolbar (QAT),
 //! document title + dirty indicator, centered `Tell Me (Alt+Q)` pill, and Fluent window controls.
 
+use std::cell::Cell;
+use std::rc::Rc;
+
 use gpui_kit::component::h_flex;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use crate::contract::{AppKind, ChromeSnapshot};
 use crate::ribbon::layout::{TELL_ME_RADIUS, TITLEBAR_HEIGHT};
-use crate::ribbon::{ChromeCallbacks, WindowControl, fluent_svg};
+use crate::ribbon::{ChromeCallbacks, WindowControl, fluent_svg, track_bounds};
 use crate::theme::FluentPalette;
 
 fn app_badge_letter(app: AppKind) -> &'static str {
@@ -18,6 +21,14 @@ fn app_badge_letter(app: AppKind) -> &'static str {
         AppKind::Pdf => "PDF",
         AppKind::Diagram => "D",
         AppKind::Start => "O",
+    }
+}
+
+fn app_badge_layout(label: &str) -> (f32, f32) {
+    if label.len() > 1 {
+        (10.0, 5.0)
+    } else {
+        (12.0, 0.0)
     }
 }
 
@@ -66,6 +77,11 @@ fn window_control_btn(
         rgb(palette.header_hover())
     };
     let text_color = rgb(palette.header_fg());
+    let hover_text = if is_close {
+        rgb(0xFFFFFF)
+    } else {
+        text_color
+    };
 
     div()
         .id(id)
@@ -77,7 +93,7 @@ fn window_control_btn(
         .text_size(px(12.0))
         .text_color(text_color)
         .cursor_pointer()
-        .hover(move |s| s.bg(hover_bg).text_color(rgb(0xFFFFFF)))
+        .hover(move |s| s.bg(hover_bg).text_color(hover_text))
         .on_click(move |_, window, cx| on_ctrl(control, window, cx))
         .child(glyph)
         .into_any_element()
@@ -101,6 +117,10 @@ pub fn render_titlebar(
     let search_bg = rgb(palette.header_search_bg());
     let search_fg = rgb(palette.header_search_fg());
     let search_icon: Hsla = search_fg.into();
+    let badge_label = app_badge_letter(snapshot.app);
+    let (badge_text_size, badge_pad_x) = app_badge_layout(badge_label);
+    let tell_me_bounds = Rc::new(Cell::new(Bounds::default()));
+    let tell_me_anchor = callbacks.popup_anchor.clone();
 
     h_flex()
         .id("fluent-titlebar")
@@ -120,18 +140,19 @@ pub fn render_titlebar(
                 .flex_shrink_0()
                 .child(
                     div()
-                        .w(px(22.0))
+                        .min_w(px(22.0))
                         .h(px(22.0))
+                        .px(px(badge_pad_x))
                         .mr(px(2.0))
                         .rounded(px(4.0))
                         .bg(rgb(palette.accent))
-                        .text_color(rgb(0xFFFFFF))
+                        .text_color(rgb(palette.accent_foreground))
                         .flex()
                         .items_center()
                         .justify_center()
-                        .text_size(px(12.0))
+                        .text_size(px(badge_text_size))
                         .font_weight(FontWeight::BOLD)
-                        .child(app_badge_letter(snapshot.app)),
+                        .child(badge_label),
                 )
                 .child(qat_button(
                     "fluent-qat-save",
@@ -187,6 +208,7 @@ pub fn render_titlebar(
         .child(
             div()
                 .id("fluent-tell-me")
+                .relative()
                 .flex_1()
                 .max_w(px(420.0))
                 .min_w(px(140.0))
@@ -201,7 +223,14 @@ pub fn render_titlebar(
                 .rounded(px(TELL_ME_RADIUS))
                 .cursor_pointer()
                 .hover(move |s| s.opacity(0.92))
-                .on_click(move |_, window, cx| on_tell_me(window, cx))
+                .on_click({
+                    let bounds_slot = tell_me_bounds.clone();
+                    move |_, window, cx| {
+                        tell_me_anchor.set(Some(bounds_slot.get()));
+                        on_tell_me(window, cx);
+                    }
+                })
+                .child(track_bounds(tell_me_bounds))
                 .child(fluent_svg("search", 14.0, search_icon))
                 .child(
                     div()
@@ -242,4 +271,28 @@ pub fn render_titlebar(
                 )),
         )
         .into_any_element()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{AppKind, app_badge_layout, app_badge_letter};
+
+    #[test]
+    fn app_badge_layout_adapts_for_multi_char_pdf_label() {
+        for app in [
+            AppKind::Word,
+            AppKind::Excel,
+            AppKind::PowerPoint,
+            AppKind::Diagram,
+            AppKind::Start,
+        ] {
+            let label = app_badge_letter(app);
+            assert_eq!(label.len(), 1);
+            assert_eq!(app_badge_layout(label), (12.0, 0.0));
+        }
+
+        let pdf_label = app_badge_letter(AppKind::Pdf);
+        assert_eq!(pdf_label, "PDF");
+        assert_eq!(app_badge_layout(pdf_label), (10.0, 5.0));
+    }
 }
