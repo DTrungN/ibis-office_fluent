@@ -22,6 +22,8 @@ kind = "small_button"
 label = "Cut"
 icon = "content_cut"
 keytip = "X"
+row = 1
+show_label = true
 
 [[tabs.groups.controls]]
 command_id = "edit.copy"
@@ -29,6 +31,8 @@ kind = "small_button"
 label = "Copy"
 icon = "content_copy"
 keytip = "C"
+row = 2
+show_label = true
 
 [[tabs.groups.controls]]
 command_id = "edit.copy-format"
@@ -36,6 +40,8 @@ kind = "small_button"
 label = "Format Painter"
 icon = "format_paint"
 keytip = "FP"
+row = 3
+show_label = true
 
 [[tabs.groups]]
 id = "font"
@@ -43,11 +49,67 @@ label = "Font"
 dialog_launcher_command = "docx.font.custom"
 
 [[tabs.groups.controls]]
+command_id = "font"
+kind = "combo_box"
+label = "Font"
+keytip = "FF"
+row = 1
+width = 118
+display_text = "Aptos"
+
+[[tabs.groups.controls]]
+command_id = "font-size"
+kind = "combo_box"
+label = "Font Size"
+keytip = "FS"
+row = 1
+width = 48
+display_text = "11"
+
+[[tabs.groups.controls]]
+command_id = "font-size-increase"
+kind = "small_button"
+label = "Increase Font Size"
+icon = "text_increase"
+keytip = "FG"
+row = 1
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "font-size-decrease"
+kind = "small_button"
+label = "Decrease Font Size"
+icon = "text_decrease"
+keytip = "FK"
+row = 1
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "docx.case.toggle"
+kind = "small_button"
+label = "Change Case"
+icon = "style"
+keytip = "CC"
+row = 1
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "clear-format"
+kind = "small_button"
+label = "Clear Formatting"
+icon = "format_clear"
+keytip = "E"
+row = 1
+show_label = false
+
+[[tabs.groups.controls]]
 command_id = "bold"
 kind = "small_button"
 label = "Bold"
 icon = "format_bold"
 keytip = "1"
+row = 2
+show_label = false
 
 [[tabs.groups.controls]]
 command_id = "italic"
@@ -55,13 +117,17 @@ kind = "small_button"
 label = "Italic"
 icon = "format_italic"
 keytip = "2"
+row = 2
+show_label = false
 
 [[tabs.groups.controls]]
 command_id = "underline"
-kind = "small_button"
+kind = "split_button"
 label = "Underline"
 icon = "format_underlined"
 keytip = "3"
+row = 2
+show_label = false
 
 [[tabs.groups.controls]]
 command_id = "strikethrough"
@@ -69,13 +135,31 @@ kind = "small_button"
 label = "Strikethrough"
 icon = "format_strikethrough"
 keytip = "4"
+row = 2
+show_label = false
 
 [[tabs.groups.controls]]
-command_id = "text-color"
-kind = "split_button"
-label = "Font Color"
-icon = "format_color_text"
-keytip = "FC"
+command_id = "docx.chrome.subscript"
+kind = "small_button"
+label = "Subscript"
+icon = "subscript"
+keytip = "5"
+row = 2
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "docx.chrome.superscript"
+kind = "small_button"
+label = "Superscript"
+icon = "superscript"
+keytip = "6"
+row = 2
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "sep.wfont.1"
+kind = "separator"
+row = 2
 
 [[tabs.groups.controls]]
 command_id = "highlight"
@@ -83,13 +167,17 @@ kind = "split_button"
 label = "Highlight"
 icon = "ink_highlighter"
 keytip = "I"
+row = 2
+show_label = false
 
 [[tabs.groups.controls]]
-command_id = "clear-format"
-kind = "small_button"
-label = "Clear"
-icon = "format_clear"
-keytip = "E"
+command_id = "text-color"
+kind = "split_button"
+label = "Font Color"
+icon = "format_color_text"
+keytip = "FC"
+row = 2
+show_label = false
 
 [[tabs.groups]]
 id = "paragraph"
@@ -102,6 +190,8 @@ kind = "small_button"
 label = "Bullets"
 icon = "format_list_bulleted"
 keytip = "U"
+row = 1
+show_label = false
 
 [[tabs.groups.controls]]
 command_id = "numbered"
@@ -109,27 +199,36 @@ kind = "small_button"
 label = "Numbering"
 icon = "format_list_numbered"
 keytip = "N"
+row = 1
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "sep.wpara.1"
+kind = "separator"
+row = 1
 
 [[tabs.groups.controls]]
 command_id = "indent-less"
 kind = "small_button"
-label = "Decrease"
+label = "Decrease Indent"
 icon = "format_indent_decrease"
 keytip = "AO"
+row = 1
+show_label = false
 
 [[tabs.groups.controls]]
 command_id = "indent-more"
 kind = "small_button"
-label = "Increase"
+label = "Increase Indent"
 icon = "format_indent_increase"
 keytip = "AI"
+row = 1
+show_label = false
 
 [[tabs.groups.controls]]
-command_id = "line-spacing"
-kind = "dropdown"
-label = "Spacing"
-icon = "format_line_spacing"
-keytip = "K"
+command_id = "sep.wpara.2"
+kind = "separator"
+row = 1
 
 [[tabs.groups.controls]]
 command_id = "formatting-marks"
@@ -137,6 +236,76 @@ kind = "small_button"
 label = "Marks"
 icon = "style"
 keytip = "8"
+row = 1
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "align-left"
+kind = "small_button"
+label = "Align Left"
+icon = "format_align_left"
+keytip = "AL"
+row = 2
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "align-center"
+kind = "small_button"
+label = "Center"
+icon = "format_align_center"
+keytip = "AC"
+row = 2
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "align-right"
+kind = "small_button"
+label = "Align Right"
+icon = "format_align_right"
+keytip = "AR"
+row = 2
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "align-justify"
+kind = "small_button"
+label = "Justify"
+icon = "format_align_justify"
+keytip = "AJ"
+row = 2
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "sep.wpara.3"
+kind = "separator"
+row = 2
+
+[[tabs.groups.controls]]
+command_id = "line-spacing"
+kind = "dropdown"
+label = "Spacing"
+icon = "format_line_spacing"
+keytip = "K"
+row = 2
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "fill"
+kind = "split_button"
+label = "Shading"
+icon = "format_color_fill"
+keytip = "SH"
+row = 2
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "borders"
+kind = "split_button"
+label = "Borders"
+icon = "border_all"
+keytip = "B"
+row = 2
+show_label = false
 
 [[tabs.groups]]
 id = "styles"
@@ -167,6 +336,8 @@ kind = "small_button"
 label = "Go To"
 icon = "search"
 keytip = "FD"
+row = 1
+show_label = true
 
 [[tabs.groups.controls]]
 command_id = "edit.select-all"
@@ -174,6 +345,8 @@ kind = "small_button"
 label = "Select All"
 icon = "style"
 keytip = "SL"
+row = 2
+show_label = true
 
 [[tabs]]
 id = "insert"
@@ -195,6 +368,8 @@ command_id = "docx.blank-page"
 kind = "small_button"
 label = "Blank Page"
 icon = "note_add"
+row = 1
+show_label = true
 
 [[tabs.groups.controls]]
 command_id = "docx.page-break"
@@ -202,6 +377,8 @@ kind = "small_button"
 label = "Page Break"
 icon = "insert_page_break"
 keytip = "B"
+row = 2
+show_label = true
 
 [[tabs.groups]]
 id = "tables"
@@ -233,6 +410,13 @@ icon = "shapes"
 keytip = "SH"
 
 [[tabs.groups.controls]]
+command_id = "insert.smartart"
+kind = "large_button"
+label = "SmartArt"
+icon = "shapes"
+keytip = "M"
+
+[[tabs.groups.controls]]
 command_id = "insert.chart"
 kind = "large_button"
 label = "Chart"
@@ -245,14 +429,32 @@ label = "Links & Comments"
 
 [[tabs.groups.controls]]
 command_id = "insert.link"
-kind = "small_button"
+kind = "large_button"
 label = "Link"
 icon = "link"
 keytip = "I"
 
 [[tabs.groups.controls]]
-command_id = "insert.comment"
+command_id = "docx.bookmark"
 kind = "small_button"
+label = "Bookmark"
+icon = "link"
+keytip = "K"
+row = 1
+show_label = true
+
+[[tabs.groups.controls]]
+command_id = "docx.cross-reference"
+kind = "small_button"
+label = "Cross-ref"
+icon = "link"
+keytip = "RF"
+row = 2
+show_label = true
+
+[[tabs.groups.controls]]
+command_id = "insert.comment"
+kind = "large_button"
 label = "Comment"
 icon = "add_comment"
 keytip = "L"
@@ -263,21 +465,75 @@ label = "Header & Footer"
 
 [[tabs.groups.controls]]
 command_id = "docx.header-footer"
-kind = "small_button"
+kind = "large_button"
 label = "Header & Footer"
 icon = "description"
+keytip = "HF"
 
 [[tabs.groups.controls]]
 command_id = "docx.page-number"
 kind = "small_button"
 label = "Page Number"
 icon = "style"
+keytip = "PN"
+row = 1
+show_label = true
+
+[[tabs.groups]]
+id = "text"
+label = "Text"
 
 [[tabs.groups.controls]]
 command_id = "insert.text-box"
-kind = "small_button"
+kind = "large_button"
 label = "Text Box"
 icon = "text_fields"
+keytip = "X"
+
+[[tabs.groups.controls]]
+command_id = "docx.drop-cap"
+kind = "small_button"
+label = "Drop Cap"
+icon = "text_fields"
+keytip = "RC"
+row = 1
+show_label = true
+
+[[tabs.groups.controls]]
+command_id = "docx.field.date"
+kind = "small_button"
+label = "Date & Time"
+icon = "description"
+keytip = "D"
+row = 2
+show_label = true
+
+[[tabs.groups.controls]]
+command_id = "docx.fields.insert"
+kind = "small_button"
+label = "Quick Parts"
+icon = "style"
+keytip = "Q"
+row = 3
+show_label = true
+
+[[tabs.groups]]
+id = "symbols"
+label = "Symbols"
+
+[[tabs.groups.controls]]
+command_id = "insert.equation"
+kind = "large_button"
+label = "Equation"
+icon = "functions"
+keytip = "E"
+
+[[tabs.groups.controls]]
+command_id = "insert.symbol"
+kind = "large_button"
+label = "Symbol"
+icon = "functions"
+keytip = "U"
 
 [[tabs]]
 id = "design"
@@ -300,6 +556,17 @@ kind = "small_button"
 label = "Reset Style"
 icon = "format_clear"
 
+[[tabs.groups]]
+id = "page_bg"
+label = "Page Background"
+
+[[tabs.groups.controls]]
+command_id = "docx.watermark"
+kind = "large_button"
+label = "Watermark"
+icon = "style"
+keytip = "PW"
+
 [[tabs]]
 id = "layout"
 label = "Layout"
@@ -317,16 +584,49 @@ label = "Page Setup"
 icon = "settings"
 
 [[tabs.groups.controls]]
-command_id = "docx.column-break"
-kind = "small_button"
-label = "Column Break"
-icon = "insert_page_break"
+command_id = "docx.columns"
+kind = "large_button"
+label = "Columns"
+icon = "table"
+keytip = "J"
 
 [[tabs.groups.controls]]
 command_id = "docx.page-break"
 kind = "small_button"
 label = "Page Break"
 icon = "insert_page_break"
+keytip = "PB"
+row = 1
+show_label = true
+
+[[tabs.groups.controls]]
+command_id = "docx.column-break"
+kind = "small_button"
+label = "Column Break"
+icon = "insert_page_break"
+keytip = "CB"
+row = 2
+show_label = true
+
+[[tabs.groups.controls]]
+command_id = "docx.line-numbers"
+kind = "small_button"
+label = "Line Numbers"
+icon = "format_list_numbered"
+keytip = "LN"
+row = 3
+show_label = true
+
+[[tabs.groups]]
+id = "arrange"
+label = "Arrange"
+
+[[tabs.groups.controls]]
+command_id = "docx.selection-pane"
+kind = "large_button"
+label = "Selection Pane"
+icon = "table_chart"
+keytip = "AP"
 
 [[tabs]]
 id = "references"
@@ -342,18 +642,101 @@ command_id = "docx.table-of-contents"
 kind = "large_button"
 label = "Table of Contents"
 icon = "description"
+keytip = "T"
+
+[[tabs.groups.controls]]
+command_id = "docx.fields.update"
+kind = "small_button"
+label = "Update Table"
+icon = "undo"
+keytip = "UT"
+row = 1
+show_label = true
+
+[[tabs.groups]]
+id = "footnotes"
+label = "Footnotes"
+
+[[tabs.groups.controls]]
+command_id = "docx.footnote"
+kind = "large_button"
+label = "Insert Footnote"
+icon = "description"
+keytip = "AB"
+
+[[tabs.groups.controls]]
+command_id = "docx.endnote"
+kind = "small_button"
+label = "Insert Endnote"
+icon = "description"
+keytip = "AE"
+row = 1
+show_label = true
+
+[[tabs.groups]]
+id = "captions"
+label = "Captions"
+
+[[tabs.groups.controls]]
+command_id = "docx.caption.insert"
+kind = "large_button"
+label = "Insert Caption"
+icon = "style"
+keytip = "P"
 
 [[tabs.groups.controls]]
 command_id = "docx.bookmark"
 kind = "small_button"
 label = "Bookmark"
 icon = "link"
+keytip = "K"
+row = 1
+show_label = true
 
 [[tabs.groups.controls]]
 command_id = "docx.cross-reference"
 kind = "small_button"
 label = "Cross-ref"
 icon = "link"
+keytip = "RF"
+row = 2
+show_label = true
+
+[[tabs.groups]]
+id = "index"
+label = "Index"
+
+[[tabs.groups.controls]]
+command_id = "docx.index.mark"
+kind = "small_button"
+label = "Mark Entry"
+icon = "style"
+keytip = "X"
+row = 1
+show_label = true
+
+[[tabs.groups.controls]]
+command_id = "docx.index"
+kind = "large_button"
+label = "Insert Index"
+icon = "description"
+keytip = "I"
+
+[[tabs]]
+id = "mailings"
+label = "Mailings"
+keytip = "M"
+
+[[tabs.groups]]
+id = "mail_merge"
+label = "Start Mail Merge"
+
+[[tabs.groups.controls]]
+command_id = "docx.mail-merge"
+kind = "large_button"
+label = "Start Mail Merge"
+icon = "description"
+keytip = "S"
 
 [[tabs]]
 id = "review"
@@ -380,7 +763,18 @@ icon = "add_comment"
 command_id = "file.protect"
 kind = "small_button"
 label = "Protect"
-icon = "info"
+icon = "lock"
+
+[[tabs.groups]]
+id = "compare"
+label = "Compare"
+
+[[tabs.groups.controls]]
+command_id = "docx.compare"
+kind = "large_button"
+label = "Compare"
+icon = "description"
+keytip = "CMP"
 
 [[tabs]]
 id = "view"
@@ -396,24 +790,59 @@ command_id = "docx.print-layout"
 kind = "large_button"
 label = "Print Layout"
 icon = "description"
+keytip = "P"
+
+[[tabs.groups.controls]]
+command_id = "docx.view.read-mode"
+kind = "large_button"
+label = "Read Mode"
+icon = "description"
+keytip = "RM"
 
 [[tabs.groups.controls]]
 command_id = "docx.view.web-layout"
 kind = "small_button"
 label = "Web Layout"
 icon = "description"
+keytip = "WL"
+row = 1
+show_label = true
 
 [[tabs.groups.controls]]
 command_id = "docx.view.outline"
 kind = "small_button"
 label = "Outline"
 icon = "format_list_bulleted"
+keytip = "O"
+row = 2
+show_label = true
 
 [[tabs.groups.controls]]
-command_id = "docx.view.read-mode"
+command_id = "docx.view.draft"
 kind = "small_button"
-label = "Read Mode"
+label = "Draft"
 icon = "description"
+keytip = "DR"
+row = 3
+show_label = true
+
+[[tabs.groups]]
+id = "page_movement"
+label = "Page Movement"
+
+[[tabs.groups.controls]]
+command_id = "docx.page-movement.vertical"
+kind = "large_button"
+label = "Vertical"
+icon = "description"
+keytip = "PV"
+
+[[tabs.groups.controls]]
+command_id = "docx.page-movement.side-to-side"
+kind = "large_button"
+label = "Side to Side"
+icon = "grid_on"
+keytip = "PS"
 
 [[tabs.groups]]
 id = "show"
@@ -423,19 +852,28 @@ label = "Show"
 command_id = "docx.ruler"
 kind = "small_button"
 label = "Ruler"
-icon = "grid_on"
+icon = "rule"
+keytip = "R"
+row = 1
+show_label = true
 
 [[tabs.groups.controls]]
 command_id = "docx.gridlines"
 kind = "small_button"
 label = "Gridlines"
 icon = "grid_on"
+keytip = "G"
+row = 2
+show_label = true
 
 [[tabs.groups.controls]]
 command_id = "docx.navigation-pane"
 kind = "small_button"
 label = "Navigation"
 icon = "search"
+keytip = "N"
+row = 3
+show_label = true
 
 [[tabs.groups]]
 id = "zoom"
@@ -446,12 +884,57 @@ command_id = "view.zoom-dialog"
 kind = "large_button"
 label = "Zoom"
 icon = "zoom_in"
+keytip = "Q"
 
 [[tabs.groups.controls]]
 command_id = "view.zoom-100"
-kind = "small_button"
+kind = "large_button"
 label = "100%"
-icon = "zoom_out"
+icon = "zoom_in"
+keytip = "J"
+
+[[tabs.groups.controls]]
+command_id = "view.zoom-fit"
+kind = "small_button"
+label = "Page Width"
+icon = "zoom_in"
+keytip = "PW"
+row = 1
+show_label = true
+
+[[tabs.groups]]
+id = "window"
+label = "Window"
+
+[[tabs.groups.controls]]
+command_id = "docx.new-window"
+kind = "large_button"
+label = "New Window"
+icon = "note_add"
+keytip = "NW"
+
+[[tabs.groups.controls]]
+command_id = "docx.arrange-all"
+kind = "large_button"
+label = "Arrange All"
+icon = "table"
+keytip = "A"
+
+[[tabs.groups.controls]]
+command_id = "docx.split"
+kind = "large_button"
+label = "Split"
+icon = "grid_on"
+keytip = "S"
+
+[[tabs.groups.controls]]
+command_id = "docx.sync-scrolling"
+kind = "small_button"
+label = "Sync Scroll"
+icon = "sort"
+keytip = "SY"
+row = 1
+show_label = true
 
 [[tabs]]
 id = "table_design"

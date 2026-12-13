@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Office Fluent 2 Web UI Studio — ibis-office-fluent</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="studio-root" class="studio-root">
+    <!-- Top Studio Control Bar (separate from simulated Excel window) -->
+    <header id="studio-bar" class="studio-bar">
+      <div class="studio-bar-left">
+        <span class="studio-brand">Office Fluent Studio</span>
+        <div class="app-switcher" role="group" aria-label="Application Switcher">
+          <button id="btn-app-excel" class="studio-btn app-tab-btn studio-btn-active" type="button">Excel</button>
+          <button id="btn-app-word" class="studio-btn app-tab-btn" type="button">Word</button>
+          <button id="btn-app-pptx" class="studio-btn app-tab-btn" type="button">PowerPoint</button>
+        </div>
+        <span id="live-status" class="studio-pill studio-pill-ok">Live SSE</span>
+        <span id="density-badge" class="studio-pill">Expanded (&ge;1100px)</span>
+      </div>
+      <div class="studio-bar-controls">
+        <button id="btn-theme" class="studio-btn" type="button">Theme: Light</button>
+        <button id="btn-lang" class="studio-btn" type="button">Lang: EN</button>
+
+        <label class="studio-select-wrap">
+          <span>Ribbon</span>
+          <select id="sel-ribbon-mode" class="studio-select">
+            <option value="classic">Classic (94px)</option>
+            <option value="simplified">Simplified (44px)</option>
+            <option value="collapsed">Collapsed</option>
+          </select>
+        </label>
+
+        <label class="studio-select-wrap">
+          <span>Width</span>
+          <select id="sel-width" class="studio-select">
+            <option value="1440">1440px (Expanded)</option>
+            <option value="1280">1280px (Expanded)</option>
+            <option value="960">960px (Compact)</option>
+            <option value="760">760px (CollapsedDD)</option>
+          </select>
+        </label>
+
+        <label class="studio-select-wrap">
+          <span>Scene</span>
+          <select id="sel-scene" class="studio-select">
+            <option value="none">none</option>
+            <option value="table">table</option>
+            <option value="image">image</option>
+          </select>
+        </label>
+
+        <button id="btn-keytips" class="studio-btn" type="button">KeyTips (Alt)</button>
+        <button id="btn-backstage" class="studio-btn" type="button">Backstage (File)</button>
+        <button id="btn-validator" class="studio-btn studio-btn-active" type="button">Validator</button>
+        <button id="btn-keymap" class="studio-btn" type="button">Shortcuts</button>
+        <button id="btn-cmdlog" class="studio-btn studio-btn-active" type="button">Command Log</button>
+      </div>
+    </header>
+
+    <!-- Main Stage + Optional Inspector Drawers -->
+    <main class="studio-workspace">
+      <div class="stage-scroll">
+        <div id="excel-window" class="excel-window" style="width: 1440px;">
+          <!-- Titlebar (40px), Tab Strip (32px), Floating Ribbon Card (94px/44px),
+               Excel Formula/Grid/Sheet Workspace, Status Bar (24px), and Backstage Overlay -->
+        </div>
+      </div>
+
+      <aside id="inspector-dock" class="inspector-dock">
+        <section id="panel-validator" class="inspector-panel">
+          <div class="inspector-header">
+            <span>Contract Validator</span>
+            <span id="validator-badge" class="studio-pill studio-pill-ok">0 Errors</span>
+          </div>
+          <div id="validator-body" class="inspector-body"></div>
+        </section>
+
+        <section id="panel-keymap" class="inspector-panel hidden">
+          <div class="inspector-header">
+            <span>MS Office Shortcuts</span>
+            <span id="keymap-badge" class="studio-pill">0 Bindings</span>
+          </div>
+          <div id="keymap-body" class="inspector-body"></div>
+        </section>
+
+        <section id="panel-cmdlog" class="inspector-panel">
+          <div class="inspector-header">
+            <span>Command Event Log</span>
+            <button id="btn-clear-log" class="studio-mini-btn" type="button">Clear</button>
+          </div>
+          <div id="cmdlog-body" class="inspector-body cmdlog-list"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="/renderer.mjs"></script>
+</body>
+</html>

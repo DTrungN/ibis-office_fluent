@@ -95,6 +95,7 @@ pub enum RibbonControlKind {
     SmallButton,
     SplitButton,
     Dropdown,
+    ComboBox,
     Gallery,
     Separator,
 }
@@ -113,6 +114,14 @@ pub struct RibbonControlSpec {
     pub keytip: Option<String>,
     #[serde(default)]
     pub tooltip: Option<String>,
+    #[serde(default)]
+    pub row: Option<u8>,
+    #[serde(default)]
+    pub width: Option<u16>,
+    #[serde(default)]
+    pub show_label: Option<bool>,
+    #[serde(default)]
+    pub display_text: Option<String>,
 }
 
 /// Specification of a Ribbon group containing related controls and an optional dialog launcher.

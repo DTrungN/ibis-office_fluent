@@ -234,12 +234,64 @@ fn render_control(
     let entry = find_command(commands, &ctrl.command_id);
     let enabled = entry.map(|e| e.enabled).unwrap_or(true);
     let checked = entry.map(|e| e.checked).unwrap_or(false);
+    let color_bar = entry.and_then(|e| e.color_bar);
     let label = ctrl
         .label
         .as_deref()
         .or_else(|| entry.map(|e| e.label.as_str()))
         .unwrap_or(&ctrl.command_id)
         .to_string();
+
+    if ctrl.kind == RibbonControlKind::ComboBox {
+        let display_val = entry
+            .and_then(|e| e.value_text.as_deref())
+            .or(ctrl.display_text.as_deref())
+            .unwrap_or(&label)
+            .to_string();
+        let box_width = ctrl.width.unwrap_or(110) as f32;
+        let box_height = compact_row_height.min(24.0);
+        let cmd_id = ctrl.command_id.clone();
+        let on_cmd = callbacks.on_command.clone();
+        let hover_bg = rgb(palette.toolbar);
+
+        return h_flex()
+            .id(SharedString::from(format!("fluent-combo-{}", ctrl.command_id)))
+            .relative()
+            .w(px(box_width))
+            .h(px(box_height))
+            .px(px(6.0))
+            .items_center()
+            .justify_between()
+            .gap(px(4.0))
+            .bg(rgb(palette.card))
+            .border_1()
+            .border_color(rgb(palette.border))
+            .rounded(px(palette.radius_control))
+            .when(!enabled, |d| d.opacity(0.42))
+            .when(enabled, |d| {
+                d.cursor_pointer()
+                    .hover(move |s| s.bg(hover_bg))
+                    .on_click(move |_, window, cx| on_cmd(&cmd_id, window, cx))
+            })
+            .child(
+                div()
+                    .flex_1()
+                    .text_size(px(11.0))
+                    .text_color(rgb(palette.text_primary))
+                    .truncate()
+                    .child(display_val),
+            )
+            .child(
+                div()
+                    .text_size(px(8.0))
+                    .text_color(rgb(palette.text_secondary))
+                    .child("▾"),
+            )
+            .when_some(badge, |d, tip| {
+                d.child(div().absolute().top(px(-4.0)).right(px(-2.0)).child(keytip_badge_el(tip)))
+            })
+            .into_any_element();
+    }
     let svg_name = ctrl
         .icon
         .as_deref()
@@ -312,9 +364,35 @@ fn render_control(
             })
             .into_any_element()
     } else {
-        let show_label = !simplified
-            && density == RibbonDensity::Expanded
-            && (show_small_labels || !is_icon_only_in_classic(&ctrl.command_id));
+        let show_label = if !simplified && density == RibbonDensity::Expanded {
+            ctrl.show_label
+                .unwrap_or_else(|| show_small_labels || !is_icon_only_in_classic(&ctrl.command_id))
+        } else {
+            false
+        };
+        let show_color_bar = color_bar
+            .filter(|_| matches!(ctrl.command_id.as_str(), "fill" | "text-color" | "highlight"));
+        let icon_el = match show_color_bar {
+            Some(c_bar) => div()
+                .relative()
+                .flex()
+                .items_center()
+                .justify_center()
+                .child(fluent_svg(svg_name, 15.0, icon_color))
+                .child(
+                    div()
+                        .absolute()
+                        .bottom(px(-2.0))
+                        .left(px(1.0))
+                        .right(px(1.0))
+                        .h(px(3.0))
+                        .rounded(px(1.0))
+                        .bg(rgb(c_bar)),
+                )
+                .into_any_element(),
+            None => fluent_svg(svg_name, 15.0, icon_color).into_any_element(),
+        };
+
         h_flex()
             .id(SharedString::from(format!("fluent-ctrl-{}", ctrl.command_id)))
             .relative()
@@ -330,7 +408,7 @@ fn render_control(
                     .hover(move |s| s.bg(hover_bg))
                     .on_click(move |_, window, cx| on_cmd(&cmd_id, window, cx))
             })
-            .child(fluent_svg(svg_name, 15.0, icon_color))
+            .child(icon_el)
             .when(show_label, |d| {
                 d.child(
                     div()
@@ -407,11 +485,12 @@ fn render_group(
             .into_any_element();
     }
 
-    // Separate large/gallery items and compact rows so Classic Ribbon packs cleanly in 94px.
+    // Separate primary controls (62px) and compact rows so Classic Ribbon packs cleanly in 94px.
     let mut primary_controls = Vec::new();
     let mut small_controls = Vec::new();
     for ctrl in &group.controls {
-        let is_primary = density == RibbonDensity::Expanded
+        let is_primary = ctrl.row.is_none()
+            && density == RibbonDensity::Expanded
             && (ctrl.kind == RibbonControlKind::LargeButton
                 || ctrl.kind == RibbonControlKind::Gallery
                 || (ctrl.kind == RibbonControlKind::SplitButton
@@ -430,26 +509,60 @@ fn render_group(
             .map(|b| b.key.as_str())
     };
 
+    let has_explicit_rows = small_controls
+        .iter()
+        .any(|c| matches!(c.row, Some(1..=3)));
     let stacked_list_group = matches!(group.id.as_str(), "clipboard" | "editing");
+
+    let mut explicit_rows: Vec<Vec<&RibbonControlSpec>> = Vec::new();
+    let compact_row_height = if has_explicit_rows {
+        let row1: Vec<&RibbonControlSpec> = small_controls.iter().copied().filter(|c| c.row == Some(1)).collect();
+        let row2: Vec<&RibbonControlSpec> = small_controls.iter().copied().filter(|c| c.row == Some(2)).collect();
+        let row3: Vec<&RibbonControlSpec> = small_controls.iter().copied().filter(|c| c.row == Some(3)).collect();
+        let extra: Vec<&RibbonControlSpec> = small_controls
+            .iter()
+            .copied()
+            .filter(|c| !matches!(c.row, Some(1..=3)))
+            .collect();
+        for r in [row1, row2, row3, extra] {
+            if !r.is_empty() {
+                explicit_rows.push(r);
+            }
+        }
+        if explicit_rows.len() >= 3 { 20.0 } else { 26.0 }
+    } else if stacked_list_group {
+        20.0
+    } else {
+        25.0
+    };
+
     let ctx = ControlRenderCtx {
         app,
         density,
         simplified: false,
         show_small_labels: stacked_list_group,
-        compact_row_height: if stacked_list_group { 20.0 } else { 25.0 },
+        compact_row_height,
         commands,
         palette,
         callbacks,
     };
 
-    let mut controls_row = h_flex().items_center().gap(px(2.0)).flex_1();
+    let mut controls_row = h_flex().items_center().gap(px(3.0)).flex_1();
     for ctrl in primary_controls {
         controls_row = controls_row.child(render_control(ctrl, badge_for(&ctrl.command_id), &ctx));
     }
 
     if !small_controls.is_empty() {
-        let mut grid_col = v_flex().gap(px(2.0)).justify_center();
-        if stacked_list_group {
+        let mut grid_col = v_flex().gap(px(3.0)).justify_center();
+        if has_explicit_rows {
+            for row_ctrls in explicit_rows {
+                let mut sub_row = h_flex().items_center().gap(px(2.0));
+                for ctrl in row_ctrls {
+                    sub_row = sub_row.child(render_control(ctrl, badge_for(&ctrl.command_id), &ctx));
+                }
+                grid_col = grid_col.child(sub_row);
+            }
+        } else if stacked_list_group {
             for ctrl in small_controls {
                 grid_col = grid_col.child(render_control(ctrl, badge_for(&ctrl.command_id), &ctx));
             }
@@ -568,7 +681,7 @@ pub fn render_ribbon(
             .items_center()
             .justify_center()
             .rounded_t(px(palette.radius_control))
-            .text_color(rgb(0xFFFFFF))
+            .text_color(rgb(palette.header_fg()))
             .text_size(px(13.0))
             .font_weight(FontWeight::MEDIUM)
             .cursor_pointer()
@@ -604,7 +717,7 @@ pub fn render_ribbon(
                 .justify_center()
                 .cursor_pointer()
                 .rounded_t(px(palette.radius_control))
-                .when(is_active, |d| d.bg(rgb(palette.card)))
+                .when(is_active && palette.dark, |d| d.bg(rgb(palette.card)))
                 .when(!is_active, |d| d.hover(move |s| s.bg(header_hover)))
                 .on_click(move |_, window, cx| on_select(&tab_id, window, cx))
                 .when(is_contextual, |d| {
@@ -625,7 +738,7 @@ pub fn render_ribbon(
                         .text_color(if is_active {
                             rgb(palette.text_primary)
                         } else {
-                            rgb(0xFFFFFF)
+                            rgb(palette.header_fg())
                         })
                         .when(!is_active, |d| d.opacity(0.92))
                         .child(tab.label.clone()),
@@ -658,7 +771,7 @@ pub fn render_ribbon(
     } else {
         "expand_less"
     };
-    let icon_color: Hsla = rgb(0xFFFFFF).into();
+    let icon_color: Hsla = rgb(palette.header_fg()).into();
 
     let right_controls = h_flex()
         .items_center()
@@ -673,7 +786,7 @@ pub fn render_ribbon(
                 .items_center()
                 .rounded(px(palette.radius_control))
                 .text_size(px(11.0))
-                .text_color(rgb(0xFFFFFF))
+                .text_color(rgb(palette.header_fg()))
                 .opacity(0.9)
                 .cursor_pointer()
                 .hover(move |s| s.bg(header_hover))

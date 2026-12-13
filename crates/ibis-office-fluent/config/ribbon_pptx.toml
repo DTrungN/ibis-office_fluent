@@ -22,6 +22,8 @@ kind = "small_button"
 label = "Cut"
 icon = "content_cut"
 keytip = "X"
+row = 1
+show_label = true
 
 [[tabs.groups.controls]]
 command_id = "edit.copy"
@@ -29,12 +31,17 @@ kind = "small_button"
 label = "Copy"
 icon = "content_copy"
 keytip = "C"
+row = 2
+show_label = true
 
 [[tabs.groups.controls]]
 command_id = "edit.copy-format"
 kind = "small_button"
 label = "Format Painter"
 icon = "format_paint"
+keytip = "FP"
+row = 3
+show_label = true
 
 [[tabs.groups]]
 id = "slides"
@@ -59,6 +66,9 @@ command_id = "pptx.duplicate-slide"
 kind = "small_button"
 label = "Duplicate"
 icon = "content_copy"
+keytip = "D"
+row = 1
+show_label = true
 
 [[tabs.groups]]
 id = "font"
@@ -66,11 +76,58 @@ label = "Font"
 dialog_launcher_command = "format-options"
 
 [[tabs.groups.controls]]
+command_id = "font"
+kind = "combo_box"
+label = "Font"
+keytip = "FF"
+row = 1
+width = 118
+display_text = "Aptos Display"
+
+[[tabs.groups.controls]]
+command_id = "font-size"
+kind = "combo_box"
+label = "Font Size"
+keytip = "FS"
+row = 1
+width = 48
+display_text = "24"
+
+[[tabs.groups.controls]]
+command_id = "font-size-increase"
+kind = "small_button"
+label = "Increase Font Size"
+icon = "text_increase"
+keytip = "FG"
+row = 1
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "font-size-decrease"
+kind = "small_button"
+label = "Decrease Font Size"
+icon = "text_decrease"
+keytip = "FK"
+row = 1
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "clear-format"
+kind = "small_button"
+label = "Clear Formatting"
+icon = "format_clear"
+keytip = "E"
+row = 1
+show_label = false
+
+[[tabs.groups.controls]]
 command_id = "bold"
 kind = "small_button"
 label = "Bold"
 icon = "format_bold"
 keytip = "1"
+row = 2
+show_label = false
 
 [[tabs.groups.controls]]
 command_id = "italic"
@@ -78,6 +135,8 @@ kind = "small_button"
 label = "Italic"
 icon = "format_italic"
 keytip = "2"
+row = 2
+show_label = false
 
 [[tabs.groups.controls]]
 command_id = "underline"
@@ -85,6 +144,31 @@ kind = "small_button"
 label = "Underline"
 icon = "format_underlined"
 keytip = "3"
+row = 2
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "strikethrough"
+kind = "small_button"
+label = "Strikethrough"
+icon = "format_strikethrough"
+keytip = "4"
+row = 2
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "pptx.case.toggle"
+kind = "small_button"
+label = "Case"
+icon = "style"
+keytip = "CC"
+row = 2
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "sep.pfont.1"
+kind = "separator"
+row = 2
 
 [[tabs.groups.controls]]
 command_id = "text-color"
@@ -92,12 +176,8 @@ kind = "split_button"
 label = "Font Color"
 icon = "format_color_text"
 keytip = "FC"
-
-[[tabs.groups.controls]]
-command_id = "pptx.case.toggle"
-kind = "small_button"
-label = "Case"
-icon = "style"
+row = 2
+show_label = false
 
 [[tabs.groups]]
 id = "paragraph"
@@ -108,18 +188,91 @@ command_id = "bullets"
 kind = "small_button"
 label = "Bullets"
 icon = "format_list_bulleted"
+keytip = "U"
+row = 1
+show_label = false
 
 [[tabs.groups.controls]]
 command_id = "numbered"
 kind = "small_button"
 label = "Numbering"
 icon = "format_list_numbered"
+keytip = "N"
+row = 1
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "sep.ppara.1"
+kind = "separator"
+row = 1
+
+[[tabs.groups.controls]]
+command_id = "indent-less"
+kind = "small_button"
+label = "Decrease Indent"
+icon = "format_indent_decrease"
+keytip = "AO"
+row = 1
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "indent-more"
+kind = "small_button"
+label = "Increase Indent"
+icon = "format_indent_increase"
+keytip = "AI"
+row = 1
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "sep.ppara.2"
+kind = "separator"
+row = 1
 
 [[tabs.groups.controls]]
 command_id = "line-spacing"
 kind = "dropdown"
 label = "Spacing"
 icon = "format_line_spacing"
+keytip = "K"
+row = 1
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "align-left"
+kind = "small_button"
+label = "Align Left"
+icon = "format_align_left"
+keytip = "AL"
+row = 2
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "align-center"
+kind = "small_button"
+label = "Center"
+icon = "format_align_center"
+keytip = "AC"
+row = 2
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "align-right"
+kind = "small_button"
+label = "Align Right"
+icon = "format_align_right"
+keytip = "AR"
+row = 2
+show_label = false
+
+[[tabs.groups.controls]]
+command_id = "align-justify"
+kind = "small_button"
+label = "Justify"
+icon = "format_align_justify"
+keytip = "AJ"
+row = 2
+show_label = false
 
 [[tabs.groups]]
 id = "drawing"
@@ -138,18 +291,27 @@ command_id = "tool-text"
 kind = "small_button"
 label = "Text Box"
 icon = "text_fields"
+keytip = "TX"
+row = 1
+show_label = true
 
 [[tabs.groups.controls]]
 command_id = "fill"
 kind = "split_button"
 label = "Shape Fill"
 icon = "format_color_fill"
+keytip = "SF"
+row = 2
+show_label = true
 
 [[tabs.groups.controls]]
 command_id = "pptx.align"
 kind = "dropdown"
 label = "Arrange"
 icon = "shapes"
+keytip = "AA"
+row = 3
+show_label = true
 
 [[tabs.groups]]
 id = "editing"
@@ -160,6 +322,7 @@ command_id = "edit.find-replace"
 kind = "large_button"
 label = "Find & Replace"
 icon = "find_replace"
+keytip = "FD"
 
 [[tabs]]
 id = "insert"
@@ -205,16 +368,76 @@ label = "Chart"
 icon = "insert_chart"
 
 [[tabs.groups.controls]]
-command_id = "insert.text-box"
+command_id = "insert.smartart"
 kind = "small_button"
+label = "SmartArt"
+icon = "shapes"
+row = 1
+show_label = true
+
+[[tabs.groups.controls]]
+command_id = "pptx.3d-model"
+kind = "small_button"
+label = "3D Models"
+icon = "shapes"
+row = 2
+show_label = true
+
+[[tabs.groups.controls]]
+command_id = "pptx.action-buttons"
+kind = "small_button"
+label = "Action"
+icon = "shapes"
+row = 3
+show_label = true
+
+[[tabs.groups]]
+id = "links_comments"
+label = "Links & Comments"
+
+[[tabs.groups.controls]]
+command_id = "insert.link"
+kind = "large_button"
+label = "Link"
+icon = "link"
+
+[[tabs.groups.controls]]
+command_id = "insert.comment"
+kind = "large_button"
+label = "Comment"
+icon = "add_comment"
+
+[[tabs.groups]]
+id = "text"
+label = "Text"
+
+[[tabs.groups.controls]]
+command_id = "insert.text-box"
+kind = "large_button"
 label = "Text Box"
 icon = "text_fields"
 
 [[tabs.groups.controls]]
-command_id = "insert.comment"
+command_id = "pptx.header-footer"
+kind = "large_button"
+label = "Header & Footer"
+icon = "description"
+
+[[tabs.groups.controls]]
+command_id = "insert.equation"
 kind = "small_button"
-label = "Comment"
-icon = "add_comment"
+label = "Equation"
+icon = "functions"
+row = 1
+show_label = true
+
+[[tabs.groups.controls]]
+command_id = "insert.symbol"
+kind = "small_button"
+label = "Symbol"
+icon = "functions"
+row = 2
+show_label = true
 
 [[tabs]]
 id = "design"
@@ -258,8 +481,33 @@ label = "Animations"
 keytip = "A"
 
 [[tabs.groups]]
+id = "preview"
+label = "Preview"
+
+[[tabs.groups.controls]]
+command_id = "pptx.animation.preview"
+kind = "large_button"
+label = "Preview"
+icon = "slideshow"
+keytip = "P"
+
+[[tabs.groups]]
 id = "animation_tools"
 label = "Animation"
+
+[[tabs.groups.controls]]
+command_id = "pptx.animation.add"
+kind = "large_button"
+label = "Add Animation"
+icon = "add_to_photos"
+keytip = "AA"
+
+[[tabs.groups.controls]]
+command_id = "pptx.animation.pane"
+kind = "large_button"
+label = "Animation Pane"
+icon = "table_chart"
+keytip = "C"
 
 [[tabs.groups.controls]]
 command_id = "pptx.animation.painter"
@@ -272,12 +520,16 @@ command_id = "pptx.animation.copy"
 kind = "small_button"
 label = "Copy Anim"
 icon = "content_copy"
+row = 1
+show_label = true
 
 [[tabs.groups.controls]]
 command_id = "pptx.animation.paste"
 kind = "small_button"
 label = "Paste Anim"
 icon = "content_paste"
+row = 2
+show_label = true
 
 [[tabs]]
 id = "slide_show"
@@ -323,6 +575,17 @@ kind = "small_button"
 label = "Find"
 icon = "find_replace"
 
+[[tabs.groups]]
+id = "compare"
+label = "Compare"
+
+[[tabs.groups.controls]]
+command_id = "pptx.compare.title"
+kind = "large_button"
+label = "Compare"
+icon = "description"
+keytip = "CMP"
+
 [[tabs]]
 id = "view"
 label = "View"
@@ -340,21 +603,74 @@ icon = "slideshow"
 
 [[tabs.groups.controls]]
 command_id = "pptx.view.slide-sorter"
-kind = "small_button"
+kind = "large_button"
 label = "Slide Sorter"
 icon = "grid_on"
 
 [[tabs.groups.controls]]
 command_id = "pptx.view.notes"
-kind = "small_button"
-label = "Notes"
+kind = "large_button"
+label = "Notes Page"
 icon = "description"
 
 [[tabs.groups.controls]]
-command_id = "view.zoom-fit"
+command_id = "pptx.master-view"
+kind = "large_button"
+label = "Slide Master"
+icon = "slideshow"
+keytip = "M"
+
+[[tabs.groups]]
+id = "show"
+label = "Show"
+
+[[tabs.groups.controls]]
+command_id = "pptx.gridlines"
 kind = "small_button"
-label = "Fit Window"
+label = "Gridlines"
+icon = "grid_on"
+row = 1
+show_label = true
+
+[[tabs.groups.controls]]
+command_id = "pptx.guides"
+kind = "small_button"
+label = "Guides"
+icon = "rule"
+row = 2
+show_label = true
+
+[[tabs.groups.controls]]
+command_id = "pptx.notes"
+kind = "small_button"
+label = "Notes"
+icon = "description"
+row = 3
+show_label = true
+
+[[tabs.groups]]
+id = "zoom"
+label = "Zoom"
+
+[[tabs.groups.controls]]
+command_id = "view.zoom-dialog"
+kind = "large_button"
+label = "Zoom"
 icon = "zoom_in"
+
+[[tabs.groups.controls]]
+command_id = "view.zoom-fit"
+kind = "large_button"
+label = "Fit to Window"
+icon = "zoom_in"
+
+[[tabs.groups.controls]]
+command_id = "view.zoom-100"
+kind = "small_button"
+label = "100%"
+icon = "zoom_in"
+row = 1
+show_label = true
 
 [[tabs]]
 id = "shape_format"

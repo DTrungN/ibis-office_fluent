@@ -90,6 +90,17 @@ const FLUENT_ICONS: &[(&str, &str, &[u8])] = &[
     ("spellcheck", "text_proofing_tools_20_regular", include_bytes!("../../assets/icons/fluent/text_proofing_tools_20_regular.svg")),
     ("dark_mode", "weather_moon_20_regular", include_bytes!("../../assets/icons/fluent/weather_moon_20_regular.svg")),
     ("wb_sunny", "weather_sunny_20_regular", include_bytes!("../../assets/icons/fluent/weather_sunny_20_regular.svg")),
+    // Excel 365 Alignment, Number Formatting, Freeze & Protect
+    ("vertical_align_top", "align_top_20_regular", include_bytes!("../../assets/icons/fluent/align_top_20_regular.svg")),
+    ("vertical_align_center", "align_center_vertical_20_regular", include_bytes!("../../assets/icons/fluent/align_center_vertical_20_regular.svg")),
+    ("vertical_align_bottom", "align_bottom_20_regular", include_bytes!("../../assets/icons/fluent/align_bottom_20_regular.svg")),
+    ("attach_money", "currency_dollar_euro_20_regular", include_bytes!("../../assets/icons/fluent/currency_dollar_euro_20_regular.svg")),
+    ("percent", "percent_20_regular", include_bytes!("../../assets/icons/fluent/percent_20_regular.svg")),
+    ("comma", "comma_20_regular", include_bytes!("../../assets/icons/fluent/comma_20_regular.svg")),
+    ("decimal_increase", "decimal_arrow_left_20_regular", include_bytes!("../../assets/icons/fluent/decimal_arrow_left_20_regular.svg")),
+    ("decimal_decrease", "decimal_arrow_right_20_regular", include_bytes!("../../assets/icons/fluent/decimal_arrow_right_20_regular.svg")),
+    ("freeze_panes", "table_freeze_row_20_regular", include_bytes!("../../assets/icons/fluent/table_freeze_row_20_regular.svg")),
+    ("lock", "lock_closed_20_regular", include_bytes!("../../assets/icons/fluent/lock_closed_20_regular.svg")),
 ];
 
 /// Static `(material_name, fluent_svg_name)` mapping table for inspection and tests.
@@ -170,6 +181,16 @@ const MAPPINGS: &[(&str, &str)] = &[
     ("spellcheck", "text_proofing_tools_20_regular"),
     ("dark_mode", "weather_moon_20_regular"),
     ("wb_sunny", "weather_sunny_20_regular"),
+    ("vertical_align_top", "align_top_20_regular"),
+    ("vertical_align_center", "align_center_vertical_20_regular"),
+    ("vertical_align_bottom", "align_bottom_20_regular"),
+    ("attach_money", "currency_dollar_euro_20_regular"),
+    ("percent", "percent_20_regular"),
+    ("comma", "comma_20_regular"),
+    ("decimal_increase", "decimal_arrow_left_20_regular"),
+    ("decimal_decrease", "decimal_arrow_right_20_regular"),
+    ("freeze_panes", "table_freeze_row_20_regular"),
+    ("lock", "lock_closed_20_regular"),
 ];
 
 /// Returns all `(material_name, fluent_svg_name)` icon mappings.

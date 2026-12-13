@@ -205,51 +205,41 @@ impl FluentPalette {
         }
     }
 
-    /// Microsoft Office colored Title Bar & Tab Strip background.
+    /// Windows 11 Fluent 2 Mica Light (`0xF3F3F3`) / Dark (`0x1F1F1F`) Title Bar & Tab Strip background.
     pub const fn header_bg(&self) -> u32 {
-        match (self.app, self.dark) {
-            (AppKind::Word, false) => 0x2B579A,
-            (AppKind::Word, true) => 0x1B3A6B,
-            (AppKind::Excel, false) => 0x217346,
-            (AppKind::Excel, true) => 0x14482C,
-            (AppKind::PowerPoint, false) => 0xB7472A,
-            (AppKind::PowerPoint, true) => 0x7A2C19,
-            (_, false) => 0x2B579A,
-            (_, true) => 0x202020,
+        self.canvas
+    }
+
+    /// Foreground text & icon color for controls sitting on the Office header.
+    pub const fn header_fg(&self) -> u32 {
+        if self.dark {
+            0xFFFFFF
+        } else {
+            self.text_primary
         }
     }
 
-    /// Hover background for buttons/tabs sitting on the colored Office header.
+    /// Hover background for buttons/tabs sitting on the Office header.
     pub const fn header_hover(&self) -> u32 {
-        match (self.app, self.dark) {
-            (AppKind::Word, false) => 0x3E6DB5,
-            (AppKind::Word, true) => 0x2A4F8A,
-            (AppKind::Excel, false) => 0x2E8A57,
-            (AppKind::Excel, true) => 0x1E5E3B,
-            (AppKind::PowerPoint, false) => 0xCA5B3E,
-            (AppKind::PowerPoint, true) => 0x933922,
-            (_, false) => 0x3E6DB5,
-            (_, true) => 0x383838,
+        if self.dark {
+            0x323232
+        } else {
+            0xE6E6E6
         }
     }
 
-    /// Search (`Alt+Q`) pill background inside the colored Office header.
+    /// Search (`Alt+Q`) pill background inside the Office header.
     pub const fn header_search_bg(&self) -> u32 {
-        match (self.app, self.dark) {
-            (AppKind::Word, false) => 0xC6D6ED,
-            (AppKind::Word, true) => 0x284D85,
-            (AppKind::Excel, false) => 0xC8E6D5,
-            (AppKind::Excel, true) => 0x1E5E3B,
-            (AppKind::PowerPoint, false) => 0xF0CFC6,
-            (AppKind::PowerPoint, true) => 0x913B25,
-            (_, false) => 0xC6D6ED,
-            (_, true) => 0x303030,
+        if self.dark {
+            0x2B2B2B
+        } else {
+            0xFFFFFF
         }
     }
 
     /// Text & icon color inside the Search (`Alt+Q`) pill.
     pub const fn header_search_fg(&self) -> u32 {
-        if self.dark { 0xEAEAEA } else { 0x1F2937 }
+        if self.dark { 0xC7C7C7 } else { 0x616161 }
     }
 }
 

@@ -69,6 +69,10 @@ fn ribbon_layout_spec_toml_and_json_roundtrip() {
                             icon: Some("content_paste".to_string()),
                             keytip: Some("V".to_string()),
                             tooltip: Some("Paste from clipboard".to_string()),
+                            row: None,
+                            width: None,
+                            show_label: None,
+                            display_text: None,
                         },
                         RibbonControlSpec {
                             command_id: "edit.cut".to_string(),
@@ -77,6 +81,10 @@ fn ribbon_layout_spec_toml_and_json_roundtrip() {
                             icon: None,
                             keytip: Some("X".to_string()),
                             tooltip: None,
+                            row: None,
+                            width: None,
+                            show_label: None,
+                            display_text: None,
                         },
                         RibbonControlSpec {
                             command_id: "sep.1".to_string(),
@@ -85,6 +93,10 @@ fn ribbon_layout_spec_toml_and_json_roundtrip() {
                             icon: None,
                             keytip: None,
                             tooltip: None,
+                            row: None,
+                            width: None,
+                            show_label: None,
+                            display_text: None,
                         },
                         RibbonControlSpec {
                             command_id: "docx.styles".to_string(),
@@ -93,6 +105,10 @@ fn ribbon_layout_spec_toml_and_json_roundtrip() {
                             icon: None,
                             keytip: Some("L".to_string()),
                             tooltip: None,
+                            row: None,
+                            width: None,
+                            show_label: None,
+                            display_text: None,
                         },
                     ],
                 }],
@@ -205,4 +221,52 @@ fn chrome_snapshot_json_roundtrip_and_defaults() {
     assert!(!minimal.dirty);
     assert!(minimal.commands.is_empty());
     assert_eq!(minimal.scene, ToolbarScene::default());
+}
+
+#[test]
+fn ribbon_control_spec_v2_combo_box_and_rows_roundtrip() {
+    let sample_toml = r#"
+app = "excel"
+
+[[tabs]]
+id = "home"
+label = "Home"
+keytip = "H"
+
+[[tabs.groups]]
+id = "font"
+label = "Font"
+
+[[tabs.groups.controls]]
+command_id = "font"
+kind = "combo_box"
+label = "Font"
+keytip = "FF"
+row = 1
+width = 118
+show_label = true
+display_text = "Aptos Narrow"
+
+[[tabs.groups.controls]]
+command_id = "bold"
+kind = "small_button"
+row = 2
+show_label = false
+"#;
+
+    let parsed = RibbonLayoutSpec::from_toml(sample_toml).expect("parse v2 RibbonLayoutSpec");
+    let ctrls = &parsed.tabs[0].groups[0].controls;
+    assert_eq!(ctrls[0].kind, RibbonControlKind::ComboBox);
+    assert_eq!(ctrls[0].row, Some(1));
+    assert_eq!(ctrls[0].width, Some(118));
+    assert_eq!(ctrls[0].show_label, Some(true));
+    assert_eq!(ctrls[0].display_text.as_deref(), Some("Aptos Narrow"));
+    assert_eq!(ctrls[1].kind, RibbonControlKind::SmallButton);
+    assert_eq!(ctrls[1].row, Some(2));
+    assert_eq!(ctrls[1].show_label, Some(false));
+
+    let json = serde_json::to_string(&parsed).expect("serialize v2 RibbonLayoutSpec to JSON");
+    let from_json: RibbonLayoutSpec =
+        serde_json::from_str(&json).expect("deserialize v2 RibbonLayoutSpec from JSON");
+    assert_eq!(from_json, parsed);
 }

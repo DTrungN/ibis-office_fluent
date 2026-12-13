@@ -30,7 +30,7 @@ fn qat_button(
     callbacks: &ChromeCallbacks,
 ) -> AnyElement {
     let hover_bg = rgb(palette.header_hover());
-    let icon_color: Hsla = rgb(0xFFFFFF).into();
+    let icon_color: Hsla = rgb(palette.header_fg()).into();
     let on_cmd = callbacks.on_command.clone();
 
     div()
@@ -65,7 +65,7 @@ fn window_control_btn(
     } else {
         rgb(palette.header_hover())
     };
-    let text_color = rgb(0xFFFFFF);
+    let text_color = rgb(palette.header_fg());
 
     div()
         .id(id)
@@ -124,8 +124,8 @@ pub fn render_titlebar(
                         .h(px(22.0))
                         .mr(px(2.0))
                         .rounded(px(4.0))
-                        .bg(rgb(0xFFFFFF))
-                        .text_color(rgb(palette.header_bg()))
+                        .bg(rgb(palette.accent))
+                        .text_color(rgb(0xFFFFFF))
                         .flex()
                         .items_center()
                         .justify_center()
@@ -168,7 +168,7 @@ pub fn render_titlebar(
                             div()
                                 .text_size(px(12.0))
                                 .font_weight(FontWeight::MEDIUM)
-                                .text_color(rgb(0xFFFFFF))
+                                .text_color(rgb(palette.header_fg()))
                                 .truncate()
                                 .child(title_text),
                         )
@@ -178,7 +178,7 @@ pub fn render_titlebar(
                                     .w(px(6.0))
                                     .h(px(6.0))
                                     .rounded_full()
-                                    .bg(rgb(0xFFFFFF)),
+                                    .bg(rgb(palette.header_fg())),
                             )
                         }),
                 ),
@@ -196,6 +196,8 @@ pub fn render_titlebar(
                 .items_center()
                 .gap(px(8.0))
                 .bg(search_bg)
+                .border_1()
+                .border_color(rgb(palette.border))
                 .rounded(px(TELL_ME_RADIUS))
                 .cursor_pointer()
                 .hover(move |s| s.opacity(0.92))

@@ -150,14 +150,70 @@ impl BaseEditor {
         }
 
         for item in self.toolbar_items_default() {
-            if let crate::chrome::ToolItem::Button(btn) = item
-                && btn.id == command_id
-                && !btn.disabled
-                && let Some(handler) = btn.handler.or(btn.quick)
-            {
-                handler(self, window, cx);
-                return true;
+            match item {
+                crate::chrome::ToolItem::Button(btn) if btn.id == command_id => {
+                    if btn.disabled {
+                        return false;
+                    }
+                    if let Some(handler) = btn.handler.or(btn.quick) {
+                        handler(self, window, cx);
+                        return true;
+                    }
+                    if let Some(entries) = btn.menu {
+                        let items = crate::chrome::flatten_menu_entries(&entries);
+                        self.open_searchable_list(
+                            btn.id,
+                            items,
+                            crate::chrome::dropdown::ListSpec::default(),
+                            window,
+                            cx,
+                        );
+                        return true;
+                    }
+                    return false;
+                }
+                crate::chrome::ToolItem::Select {
+                    id: item_id,
+                    menu,
+                    disabled,
+                    ..
+                } if item_id == command_id => {
+                    if disabled {
+                        return false;
+                    }
+                    let items = crate::chrome::flatten_menu_entries(&menu);
+                    self.open_searchable_list(
+                        item_id,
+                        items,
+                        crate::chrome::dropdown::ListSpec::default(),
+                        window,
+                        cx,
+                    );
+                    return true;
+                }
+                crate::chrome::ToolItem::FontSize {
+                    smaller,
+                    larger,
+                    ..
+                } if command_id == "font-size-increase" || command_id == "font-size-decrease" => {
+                    let target = if command_id == "font-size-increase" {
+                        larger
+                    } else {
+                        smaller
+                    };
+                    if let Some(handler) = target {
+                        handler(self, window, cx);
+                        return true;
+                    }
+                    return false;
+                }
+                _ => {}
             }
+        }
+        if command_id == "font-size" {
+            self.font_size_menu_open = !self.font_size_menu_open;
+            cx.notify();
+            return true;
         }
         false
     }
@@ -214,20 +270,99 @@ impl BaseEditor {
         }
 
         for item in self.toolbar_items_default() {
-            if let crate::chrome::ToolItem::Button(btn) = item
-                && seen_ids.insert(btn.id)
-            {
-                commands.push(CommandEntry {
-                    id: btn.id.to_string(),
-                    label: btn.text.as_ref().map(|t| t.to_string()).unwrap_or_else(|| btn.tooltip.to_string()),
-                    icon: btn.icon.map(str::to_string),
-                    shortcut: None,
-                    enabled: !btn.disabled,
-                    checked: btn.on,
-                    has_submenu: btn.menu.is_some(),
-                    color_bar: None,
-                    value_text: btn.text.map(|t| t.to_string()),
-                });
+            match item {
+                crate::chrome::ToolItem::Button(btn) => {
+                    if seen_ids.insert(btn.id) {
+                        let color_bar = btn.color.map(|c| {
+                            let rgba: Rgba = c.into();
+                            ((rgba.r.clamp(0.0, 1.0) * 255.0).round() as u32) << 16
+                                | ((rgba.g.clamp(0.0, 1.0) * 255.0).round() as u32) << 8
+                                | ((rgba.b.clamp(0.0, 1.0) * 255.0).round() as u32)
+                        });
+                        commands.push(CommandEntry {
+                            id: btn.id.to_string(),
+                            label: btn
+                                .text
+                                .as_ref()
+                                .map(|t| t.to_string())
+                                .unwrap_or_else(|| btn.tooltip.to_string()),
+                            icon: btn.icon.map(str::to_string),
+                            shortcut: None,
+                            enabled: !btn.disabled,
+                            checked: btn.on,
+                            has_submenu: btn.menu.is_some(),
+                            color_bar,
+                            value_text: btn.text.map(|t| t.to_string()),
+                        });
+                    }
+                }
+                crate::chrome::ToolItem::Select {
+                    id,
+                    value,
+                    tooltip,
+                    disabled,
+                    ..
+                } => {
+                    if seen_ids.insert(id) {
+                        commands.push(CommandEntry {
+                            id: id.to_string(),
+                            label: tooltip.to_string(),
+                            icon: None,
+                            shortcut: None,
+                            enabled: !disabled,
+                            checked: false,
+                            has_submenu: true,
+                            color_bar: None,
+                            value_text: Some(value.to_string()),
+                        });
+                    }
+                }
+                crate::chrome::ToolItem::FontSize {
+                    value,
+                    smaller,
+                    larger,
+                } => {
+                    if seen_ids.insert("font-size") {
+                        commands.push(CommandEntry {
+                            id: "font-size".to_string(),
+                            label: "Font Size".to_string(),
+                            icon: None,
+                            shortcut: None,
+                            enabled: true,
+                            checked: false,
+                            has_submenu: true,
+                            color_bar: None,
+                            value_text: value.map(|v| v.to_string()),
+                        });
+                    }
+                    if seen_ids.insert("font-size-decrease") {
+                        commands.push(CommandEntry {
+                            id: "font-size-decrease".to_string(),
+                            label: "Decrease Font Size".to_string(),
+                            icon: Some("text_decrease".to_string()),
+                            shortcut: None,
+                            enabled: smaller.is_some(),
+                            checked: false,
+                            has_submenu: false,
+                            color_bar: None,
+                            value_text: None,
+                        });
+                    }
+                    if seen_ids.insert("font-size-increase") {
+                        commands.push(CommandEntry {
+                            id: "font-size-increase".to_string(),
+                            label: "Increase Font Size".to_string(),
+                            icon: Some("text_increase".to_string()),
+                            shortcut: None,
+                            enabled: larger.is_some(),
+                            checked: false,
+                            has_submenu: false,
+                            color_bar: None,
+                            value_text: None,
+                        });
+                    }
+                }
+                crate::chrome::ToolItem::Separator => {}
             }
         }
 
