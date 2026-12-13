@@ -491,6 +491,9 @@ impl BarMenu {
     }
 
     pub(crate) fn label(self) -> SharedString {
+        if matches!(self, BarMenu::Static(crate::chrome::MenuId::Edit)) {
+            return "Home".into();
+        }
         crate::i18n::text(self.key())
     }
 
@@ -891,6 +894,7 @@ impl BaseEditor {
             let button = menu_bar_button_unobserved(SharedString::from(format!("menu-button-{id_key}")));
             let display = menu.display();
             let focused = self.bar_keys.focus == Some(ix);
+            let active = self.ribbon_tab == Some(id_key);
             let shown_keys = display.key.is_some() && (self.bar_keys.alt_held || self.bar_keys.focus.is_some());
             let button = match tone {
                 None if display.key.is_some() => {
@@ -902,13 +906,20 @@ impl BaseEditor {
                 Some(tone) => button.child(div().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(crate::palette::doc(tone.fg)).child(menu.label())),
             };
             let button = button
-                .selected(selected || focused)
+                .selected(selected || focused || active)
                 .on_mouse_down(
                     MouseButton::Left,
                     cx.listener(move |this, event: &MouseDownEvent, window, cx| {
                         // Stop propagation to avoid dragging the window.
                         window.prevent_default();
                         cx.stop_propagation();
+                        // A tab other than File chooses the ribbon under the bar (a second press folds it away).
+                        if matches!(menu, BarMenu::Static(id) if !matches!(id, crate::chrome::MenuId::File)) {
+                            this.close_menu(cx);
+                            this.ribbon_tab = if this.ribbon_tab == Some(id_key) { None } else { Some(id_key) };
+                            cx.notify();
+                            return;
+                        }
                         // The press that closed the menu (a press outside it
                         // closes it before this runs) does not open it again.
                         let pressed_to_close = this.menu_dismissed_at.take().is_some_and(|p| p == event.position);
@@ -930,6 +941,7 @@ impl BaseEditor {
                         bg.a = tone.bg_alpha;
                         div().rounded(px(MENU_BAR_BUTTON_RADIUS)).bg(bg).child(button).into_any_element()
                     }
+                    None if active => div().rounded_t(px(4.)).bg(rgb(crate::chrome::TOOLBAR_BG)).child(button).into_any_element(),
                     None => button.into_any_element(),
                 })
                 // While a menu is open, the pointer on another menu's name opens that one.
@@ -938,6 +950,8 @@ impl BaseEditor {
                         this.open_menu_at(ix, window, cx);
                     }
                 }))
+                // An Office-style tab mark: the open (or focused) heading has the app's accent as a line under it.
+                .when(selected || focused || active, |d| d.child(div().absolute().left(px(MENU_BAR_BUTTON_PADDING)).right(px(MENU_BAR_BUTTON_PADDING)).bottom_0().h(px(2.)).rounded(px(1.)).bg(rgb(crate::palette::accent()))))
                 .when(selected, |d| d.child(self.render_open_menu()));
             // The scenario tests measure the heading by its box (see `menu_bar_button_unobserved`).
             #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
@@ -1157,7 +1171,7 @@ pub fn menu_bar_button_height() -> f32 {
 /// Horizontal padding inside a menu bar item (the label or the logo).
 pub(crate) const MENU_BAR_BUTTON_PADDING: f32 = 8.;
 /// Corner radius of a menu bar item's hover/selected rectangle.
-pub(crate) const MENU_BAR_BUTTON_RADIUS: f32 = 4.;
+pub(crate) const MENU_BAR_BUTTON_RADIUS: f32 = 2.;
 /// One menu bar item: the menus and the ibisOffice logo share its shape, hover and selected colours.
 pub(crate) fn menu_bar_button(id: SharedString) -> Button {
     let button = menu_bar_button_unobserved(id.clone());

@@ -23,6 +23,24 @@ static DARK: AtomicBool = AtomicBool::new(false);
 /// The appearance set by hand over the system's (the scenarios): `0` none, `1` light, `2` dark.
 static FORCED: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 
+static ACCENT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0x185abd);
+
+/// Sets the accent of the window being drawn to the colour of Microsoft Office's app for `kind`
+/// (Word blue, Excel green, PowerPoint red-orange).
+pub fn set_accent(kind: ibis_formats::Kind) {
+    let c = match kind {
+        ibis_formats::Kind::Workbook => 0x107c41,
+        ibis_formats::Kind::Presentation => 0xc43e1c,
+        _ => 0x185abd,
+    };
+    ACCENT.store(c, Ordering::Relaxed);
+}
+
+/// The accent colour of the app (document kind) being drawn: tab underline, selection marks.
+pub fn accent() -> u32 {
+    ACCENT.load(Ordering::Relaxed)
+}
+
 /// Whether the chrome is drawn in the dark appearance now.
 pub fn is_dark() -> bool {
     DARK.load(Ordering::Relaxed)

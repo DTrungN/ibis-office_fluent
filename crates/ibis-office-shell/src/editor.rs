@@ -328,6 +328,8 @@ pub struct BaseEditor {
     pub open_menu: Option<crate::menu_bar::OpenMenu>,
     /// Where the pointer was when a menu closed, so that the press that closed it does not open it again.
     pub(crate) menu_dismissed_at: Option<Point<Pixels>>,
+    /// The tab of the menu bar whose ribbon is shown (its key), if any.
+    pub(crate) ribbon_tab: Option<&'static str>,
     /// A note the menu bar shows for a few seconds (a context menu closed because its target went away).
     pub menu_notice: Option<SharedString>,
     /// The context menus the bar showed at the last frame (so that one that goes away while it is open is noticed).
@@ -844,6 +846,7 @@ impl BaseEditor {
             wheel: 0.0,
             open_menu: None,
             menu_dismissed_at: None,
+            ribbon_tab: Some("menu.edit"),
             menu_notice: None,
             bar_contexts: Vec::new(),
             #[cfg(not(target_family = "wasm"))]
@@ -4317,7 +4320,8 @@ impl BaseEditor {
         }
         d.when(!compact && !focus && show_title_row, |d| d.child(self.render_title_row(window, cx)))
             .when(!at_bottom && !compact && !focus && show_menu_bar, |d| d.child(self.render_menu_bar(window, cx)))
-            .when(!at_bottom && !focus && show_toolbar, |d| d.child(self.render_toolbar(window, cx)))
+            .when(!at_bottom && !compact && !focus && show_menu_bar && self.ribbon_tab.is_some(), |d| d.children(self.render_ribbon(cx)))
+            .when(!at_bottom && !focus && show_toolbar && self.ribbon_tab.is_none(), |d| d.child(self.render_toolbar(window, cx)))
             .child(
                 div()
                     .flex()
@@ -4799,6 +4803,7 @@ impl BaseEditor {
                 wheel: _,
                 open_menu: _,
                 menu_dismissed_at: _,
+                ribbon_tab: _,
                 menu_notice: _,
                 bar_contexts: _,
                 #[cfg(not(target_family = "wasm"))]

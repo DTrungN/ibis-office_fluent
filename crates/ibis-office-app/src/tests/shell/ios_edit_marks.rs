@@ -41,7 +41,7 @@ fn marks_covered() {
 /// `BaseEditor::bottom_row_kind` says of the layout.
 fn edge_colors_of_the_rows() {
     use crate::shell::safe_area::{BottomRow, edge_colors};
-    let (app, background, status) = (0xf8fafd, 0xffffff, 0xeeeeee);
+    let (app, background, status) = (0xfbfbfb, 0xffffff, 0xeeeeee);
     assert_eq!(edge_colors(true, BottomRow::Status, app, background, status), (app, status), "a document with a status bar last: the band is the status bar's");
     assert_eq!(edge_colors(true, BottomRow::Bars, app, background, status), (app, app), "a narrow window's bars last");
     assert_eq!(edge_colors(true, BottomRow::Plain, app, background, status), (app, background), "the formula bar last");

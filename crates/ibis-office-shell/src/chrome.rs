@@ -94,21 +94,21 @@ use crate::icons::Material;
 
 // ----- Colours and sizes of the mock ---------------------------------------
 
-pub const APP_BG: u32 = 0xf8fafd;
+pub const APP_BG: u32 = 0xfbfbfb;
 /// The background of the primary button (the main action of a panel or dialog: 適用, OK, 挿入, 保存…), one colour for the
 /// whole app. The text on it is white. A button is made primary with `.primary()`; this sets what that looks like.
-pub const PRIMARY_BUTTON_BG: u32 = 0x2d599f;
+pub const PRIMARY_BUTTON_BG: u32 = 0x185abd;
 /// The primary button's background under the pointer and while pressed.
-const PRIMARY_BUTTON_HOVER_BG: u32 = 0x3a6bb8;
-const PRIMARY_BUTTON_ACTIVE_BG: u32 = 0x234a85;
+const PRIMARY_BUTTON_HOVER_BG: u32 = 0x2b6fd1;
+const PRIMARY_BUTTON_ACTIVE_BG: u32 = 0x124a9c;
 /// The icon in a menu row is drawn this many times larger than the menu's own icon size (12 px).
 pub(crate) const MENU_ICON_SCALE: f32 = 1.4;
-pub(crate) const TOOLBAR_BG: u32 = 0xedf2f7;
-pub const ICON: u32 = 0x444746;
-pub const TEXT: u32 = 0x1f1f1f;
-pub const TEXT_SECONDARY: u32 = 0x5f6368;
-const DIVIDER: u32 = 0xc7c7c7;
-pub const BORDER: u32 = 0xdadce0;
+pub(crate) const TOOLBAR_BG: u32 = 0xf9f9f9;
+pub const ICON: u32 = 0x242424;
+pub const TEXT: u32 = 0x242424;
+pub const TEXT_SECONDARY: u32 = 0x616161;
+const DIVIDER: u32 = 0xd1d1d1;
+pub const BORDER: u32 = 0xe1dfdd;
 pub const SIDEBAR_WIDTH: f32 = 300.0;
 
 /// Padding at the left of the title row. On macOS, leaves space for the native
@@ -1130,7 +1130,7 @@ pub fn menu_item_display_label(item: &MenuItem) -> SharedString {
 }
 
 /// The label of a line without an access key's addition: the UI's words, or a document's own name as it is.
-fn menu_item_base_label(item: &MenuItem) -> SharedString {
+pub(crate) fn menu_item_base_label(item: &MenuItem) -> SharedString {
     if dropdown::is_font_item_id(item.id) {
         crate::i18n::font_label(&item.label)
     } else if is_document_name_item(item) {
@@ -1856,6 +1856,7 @@ impl BaseEditor {
     /// (a document) and the sidebar; on Linux (CSD) and Windows, also includes
     /// the window drag region and control buttons (minimize, maximize/restore, close).
     pub(crate) fn render_title_row(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
+        crate::palette::set_accent(self.kind());
         let editor = cx.entity().downgrade();
         let controls = render_window_controls(window, &editor);
         let pr = if controls.is_some() { px(0.) } else { px(12.) };
@@ -2639,8 +2640,8 @@ impl BaseEditor {
                     .cursor_pointer()
                     .text_size(px(12.))
                     .whitespace_nowrap()
-                    .text_color(if on { rgb(0x0b57d0) } else { rgb(TEXT_SECONDARY) })
-                    .when(on, |d| d.font_weight(FontWeight::MEDIUM).border_b_2().border_color(rgb(0x0b57d0)))
+                    .text_color(if on { rgb(crate::palette::accent()) } else { rgb(TEXT_SECONDARY) })
+                    .when(on, |d| d.font_weight(FontWeight::MEDIUM).border_b_2().border_color(rgb(crate::palette::accent())))
                     .hover(|s| s.bg(crate::palette::shade(0.27, 0.06)))
                     .child(crate::i18n::text(tab.label))
                     .on_click(listener(&editor, &handler))
@@ -4069,7 +4070,7 @@ fn radio_button_state(
         .aria_toggled(if selected { gpui_kit::Toggled::True } else { gpui_kit::Toggled::False }).flex_none().items_center().gap_2()
         .py(px(3.)).px_1().min_h(hit_height()).rounded(px(3.)).whitespace_nowrap()
         .when(disabled, |d| d.opacity(0.45))
-        .when(!disabled, |d| d.cursor_pointer().hover(|s| s.bg(rgb(0xedf2f7))).on_click(on_click))
+        .when(!disabled, |d| d.cursor_pointer().hover(|s| s.bg(rgb(0xf0f0f0))).on_click(on_click))
         .child(FormControlMarker(disabled))
         .child(radio_dot_state(state))
         .child(div().text_sm().child(label));
@@ -4196,7 +4197,7 @@ impl RenderOnce for Checkbox {
                         if let Some(handler) = &keyboard_handler { handler(&!checked, window, cx); }
                         cx.stop_propagation();
                     }
-                }).cursor_pointer().hover(|s| s.bg(rgb(0xedf2f7))))
+                }).cursor_pointer().hover(|s| s.bg(rgb(0xf0f0f0))))
             .when_some(self.on_change.filter(|_| !self.disabled), |d, handler| {
                 d.on_click(move |_, window, cx| handler(&!checked, window, cx))
             })

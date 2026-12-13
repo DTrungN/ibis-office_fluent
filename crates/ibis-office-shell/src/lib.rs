@@ -178,6 +178,7 @@ pub mod password_window;
 pub mod icons;
 pub mod palette;
 pub mod menu_bar;
+pub mod ribbon_strip;
 pub mod menu_context;
 // The table of the open windows' documents: the desktop's Window menu reads it; the AIアシスタント's tools reach a window's document through it (the browser's too, K0110).
 pub mod open_documents;
